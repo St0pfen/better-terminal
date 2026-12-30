@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — 2026-12-30
+
+Fixed
+- "Kopieren" in the copy sheet now copies only the selected text. Tapping the
+  button used to collapse the textarea selection, so the whole buffer was
+  copied; the selection is now tracked continuously and the button shows
+  "Nichts ausgewählt" when there is none. "Alles kopieren" remains explicit.
+
 ## 0.5.0 — 2026-12-30
 
 Added
