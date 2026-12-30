@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 — 2026-12-30
+
+Fixed
+- Connecting to an unreachable host no longer hangs silently forever: the SSH
+  connection attempt (DNS + TCP + handshake) now times out after 12 s with the
+  error "Zeitüberschreitung – Host nicht erreichbar".
+- The terminal now shows a dim "Verbinde mit host:port …" line while connecting
+  and keeps the error message as a red line in the terminal.
+- The reconnect banner says "Verbindung fehlgeschlagen" after a failed first
+  connect (instead of "Verbindung verloren").
+- Backend errors are mapped to readable localized messages (timeout, auth
+  failed, connection refused, host not found).
+
 ## 0.2.0 — 2026-12-30
 
 Added
