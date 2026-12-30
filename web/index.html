@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -13,66 +13,143 @@
   <!-- Profiles -->
   <section id="view-profiles" class="view">
     <header class="topbar">
-      <h1>Profiles</h1>
-      <button id="btn-add-profile" class="btn primary">Add</button>
+      <h1 data-i18n="profiles.title">Profile</h1>
+      <button id="btn-settings" class="btn ghost icon-btn" aria-label="Settings" data-i18n-aria="settings.gear">⚙</button>
+      <button id="btn-add-profile" class="btn primary" data-i18n="profiles.add">Hinzufügen</button>
     </header>
     <main class="content">
       <div id="profile-list" class="profile-list"></div>
-      <div id="profile-empty" class="empty hidden">No profiles yet. Tap Add to create your first SSH connection.</div>
+      <div id="profile-empty" class="empty hidden" data-i18n="profiles.empty">Noch keine Profile. Tippe auf Hinzufügen, um deine erste SSH-Verbindung zu erstellen.</div>
     </main>
   </section>
 
   <!-- Profile form -->
   <section id="view-profile-form" class="view hidden">
     <header class="topbar">
-      <button id="btn-profile-cancel" class="btn ghost">Cancel</button>
-      <h1 id="profile-form-title">New profile</h1>
-      <button id="btn-profile-save" class="btn primary">Save</button>
+      <button id="btn-profile-cancel" class="btn ghost" data-i18n="profiles.cancel">Abbrechen</button>
+      <h1 id="profile-form-title" data-i18n="profiles.newTitle">Neues Profil</h1>
+      <button id="btn-profile-save" class="btn primary" data-i18n="profiles.save">Speichern</button>
     </header>
     <main class="content form">
-      <label>Name
+      <label><span data-i18n="profiles.name">Name</span>
         <input id="f-name" type="text" autocomplete="off" spellcheck="false">
       </label>
-      <label>Host
-        <input id="f-host" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com">
+      <label><span data-i18n="profiles.host">Host</span>
+        <input id="f-host" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com" data-i18n-placeholder="profiles.hostPlaceholder">
       </label>
       <div class="row">
-        <label>Port
+        <label><span data-i18n="profiles.port">Port</span>
           <input id="f-port" type="number" min="1" max="65535" inputmode="numeric" value="22">
         </label>
-        <label>Username
+        <label><span data-i18n="profiles.username">Benutzername</span>
           <input id="f-username" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         </label>
       </div>
-      <label>Auth
+      <label><span data-i18n="profiles.auth">Anmeldung</span>
         <select id="f-auth">
-          <option value="password">Password</option>
-          <option value="key">Private key</option>
+          <option value="password" data-i18n="profiles.authPassword">Passwort</option>
+          <option value="key" data-i18n="profiles.authKey">Privater Schlüssel</option>
         </select>
       </label>
-      <label id="f-password-wrap">Password
+      <label id="f-password-wrap"><span data-i18n="profiles.password">Passwort</span>
         <input id="f-password" type="password" autocomplete="off">
       </label>
-      <label id="f-key-wrap" class="hidden">Private key (PEM / OpenSSH)
+      <label id="f-key-wrap" class="hidden"><span data-i18n="profiles.keyLabel">Privater Schlüssel (PEM / OpenSSH)</span>
         <textarea id="f-key" rows="5" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off"></textarea>
-        <span id="f-key-hint" class="hint hidden">Leave empty to keep the stored key.</span>
+        <span id="f-key-hint" class="hint hidden" data-i18n="profiles.keyHint">Leer lassen, um den gespeicherten Schlüssel zu behalten.</span>
       </label>
-      <button id="btn-forget-host" class="btn danger ghost full hidden">Forget host key</button>
-      <button id="btn-profile-delete" class="btn danger full hidden">Delete profile</button>
+      <label id="f-passphrase-wrap" class="hidden"><span data-i18n="profiles.passphrase">Passphrase (optional)</span>
+        <input id="f-passphrase" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="btn-generate-key" class="btn full hidden" data-i18n="profiles.generateKey">Ed25519-Schlüssel erzeugen</button>
+      <button id="btn-forget-host" class="btn danger ghost full hidden" data-i18n="profiles.forgetHost">Host-Schlüssel vergessen</button>
+      <button id="btn-profile-delete" class="btn danger full hidden" data-i18n="profiles.deleteProfile">Profil löschen</button>
+    </main>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view hidden">
+    <header class="topbar">
+      <button id="btn-settings-back" class="btn ghost" data-i18n="settings.back">Zurück</button>
+      <h1 data-i18n="settings.title">Einstellungen</h1>
+    </header>
+    <main class="content form">
+      <label><span data-i18n="settings.language">Sprache</span>
+        <select id="set-lang">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.termFontSize">Terminal-Schriftgröße</span>
+        <input id="set-term-font" type="number" min="12" max="24" inputmode="numeric">
+      </label>
+      <label><span data-i18n="settings.editorFontSize">Editor-Schriftgröße</span>
+        <input id="set-editor-font" type="number" min="13" max="22" inputmode="numeric">
+      </label>
+      <label><span data-i18n="settings.scrollback">Scrollback-Zeilen</span>
+        <input id="set-scrollback" type="number" min="500" max="10000" step="100" inputmode="numeric">
+      </label>
+      <label><span data-i18n="settings.tabSize">Tab-Größe</span>
+        <select id="set-tab-size">
+          <option value="2">2</option>
+          <option value="4">4</option>
+          <option value="8">8</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.theme">Design</span>
+        <select id="set-theme">
+          <option value="dark" data-i18n="settings.themeDark">Dunkel</option>
+          <option value="light" data-i18n="settings.themeLight">Hell</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.term">TERM</span>
+        <input id="set-term" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </label>
+      <button id="btn-known-hosts" class="btn full" data-i18n="settings.knownHosts">Bekannte Hosts</button>
+      <button id="btn-snippets" class="btn full" data-i18n="settings.snippets">Snippets</button>
+      <p class="version" data-i18n="settings.version">Better Terminal 0.2.0</p>
+    </main>
+  </section>
+
+  <!-- Known hosts -->
+  <section id="view-known-hosts" class="view hidden">
+    <header class="topbar">
+      <button id="btn-known-back" class="btn ghost" data-i18n="knownHosts.back">Zurück</button>
+      <h1 data-i18n="knownHosts.title">Bekannte Hosts</h1>
+    </header>
+    <main class="content">
+      <div id="known-list" class="known-list"></div>
+      <div id="known-empty" class="empty hidden" data-i18n="knownHosts.empty">Keine bekannten Hosts.</div>
     </main>
   </section>
 
   <!-- Terminal -->
   <section id="view-terminal" class="view hidden">
-    <header class="topbar">
-      <button id="btn-term-back" class="btn ghost">Back</button>
+    <header class="topbar term-bar">
+      <button id="btn-term-back" class="btn ghost small" data-i18n="terminal.back">Zurück</button>
       <h1 id="term-title">Terminal</h1>
-      <span id="term-status" class="status">connecting</span>
-      <button id="btn-open-sftp" class="btn primary">SFTP</button>
+      <span id="term-status" class="status">verbinde</span>
+      <button id="btn-term-kb" class="btn ghost small" aria-label="Toggle keyboard" data-i18n-aria="terminal.kb">⌨</button>
+      <button id="btn-term-copy" class="btn ghost small" data-i18n="terminal.copy">Kopieren</button>
+      <button id="btn-term-paste" class="btn ghost small" data-i18n="terminal.paste">Einfügen</button>
+      <button id="btn-open-sftp" class="btn primary small" data-i18n="terminal.sftp">SFTP</button>
+      <div class="menu-wrap">
+        <button id="btn-term-menu" class="btn ghost small" aria-label="More" data-i18n-aria="terminal.more">⋮</button>
+        <div id="term-menu" class="menu hidden">
+          <button id="btn-term-smaller" class="menu-item" data-i18n="terminal.menuSmaller">Kleinere Schrift</button>
+          <button id="btn-term-larger" class="menu-item" data-i18n="terminal.menuLarger">Größere Schrift</button>
+          <button id="btn-term-snippets" class="menu-item" data-i18n="terminal.menuSnippets">Snippets</button>
+          <button id="btn-term-settings" class="menu-item" data-i18n="terminal.menuSettings">Einstellungen</button>
+        </div>
+      </div>
     </header>
-    <div class="term-wrap">
-      <div id="term-container" class="term-container"></div>
+    <div id="tabstrip" class="tabstrip"></div>
+    <div id="reconnect-banner" class="banner hidden">
+      <span class="banner-text" data-i18n="terminal.connectionLost">Verbindung verloren</span>
+      <button id="btn-reconnect" class="btn primary small" data-i18n="terminal.reconnect">Neu verbinden</button>
+      <button id="btn-banner-close" class="btn ghost small" data-i18n="terminal.close">Schließen</button>
     </div>
+    <div id="term-host" class="term-host"></div>
     <div id="keybar" class="keybar">
       <div class="keyrow">
         <button class="key" data-key="esc">Esc</button>
@@ -95,49 +172,74 @@
         <button class="key" data-soft="-">-</button>
         <button class="key" data-soft="|">|</button>
       </div>
+      <div class="keyrow keyrow-2">
+        <button class="key" data-soft="~">~</button>
+        <button class="key" data-soft="*">*</button>
+        <button class="key" data-soft=";">;</button>
+        <button class="key" data-soft=":">:</button>
+        <button class="key" data-soft="!">!</button>
+        <button class="key" data-soft="?">?</button>
+        <button class="key" data-soft="=">=</button>
+        <button class="key" data-soft="$">$</button>
+        <button class="key" data-soft="&amp;">&amp;</button>
+        <button class="key" data-soft="&#92;">\</button>
+      </div>
     </div>
   </section>
 
   <!-- SFTP -->
   <section id="view-sftp" class="view hidden">
     <header class="topbar">
-      <button id="btn-sftp-back" class="btn ghost">Back</button>
-      <h1>SFTP</h1>
-      <button id="btn-sftp-refresh" class="btn ghost">Refresh</button>
+      <button id="btn-sftp-back" class="btn ghost" data-i18n="sftp.back">Zurück</button>
+      <h1 data-i18n="sftp.title">SFTP</h1>
+      <button id="btn-sftp-refresh" class="btn ghost" data-i18n="sftp.refresh">Aktualisieren</button>
     </header>
     <div class="sftp-pathbar">
-      <button id="btn-sftp-up" class="btn ghost">Up</button>
+      <button id="btn-sftp-up" class="btn ghost" data-i18n="sftp.up">Hoch</button>
       <span id="sftp-path" class="path">/</span>
     </div>
     <main class="content">
       <div class="sftp-actions">
-        <button id="btn-sftp-newfile" class="btn">New file</button>
-        <button id="btn-sftp-newdir" class="btn">New folder</button>
+        <button id="btn-sftp-newfile" class="btn" data-i18n="sftp.newFile">Neue Datei</button>
+        <button id="btn-sftp-newdir" class="btn" data-i18n="sftp.newFolder">Neuer Ordner</button>
+        <button id="btn-sftp-upload" class="btn" data-i18n="sftp.upload">Hochladen</button>
       </div>
       <div id="sftp-list" class="sftp-list"></div>
-      <div id="sftp-empty" class="empty hidden">This folder is empty.</div>
+      <div id="sftp-empty" class="empty hidden" data-i18n="sftp.empty">Dieser Ordner ist leer.</div>
     </main>
   </section>
 
   <!-- Editor -->
   <section id="view-editor" class="view hidden">
     <header class="topbar editor-bar">
-      <button id="btn-editor-back" class="btn ghost icon-btn" aria-label="Back">‹</button>
+      <button id="btn-editor-back" class="btn ghost icon-btn" aria-label="Back" data-i18n-aria="editor.back">‹</button>
       <h1><span id="editor-name">file</span><span id="editor-dirty" class="dirty hidden">●</span></h1>
-      <button id="btn-editor-undo" class="btn ghost icon-btn" aria-label="Undo">↶</button>
-      <button id="btn-editor-redo" class="btn ghost icon-btn" aria-label="Redo">↷</button>
-      <button id="btn-editor-search" class="btn ghost icon-btn" aria-label="Search">⌕</button>
-      <button id="btn-editor-save" class="btn primary">Save</button>
+      <button id="btn-editor-undo" class="btn ghost icon-btn" aria-label="Undo" data-i18n-aria="editor.undo">↶</button>
+      <button id="btn-editor-redo" class="btn ghost icon-btn" aria-label="Redo" data-i18n-aria="editor.redo">↷</button>
+      <button id="btn-editor-search" class="btn ghost icon-btn" aria-label="Search" data-i18n-aria="editor.search">⌕</button>
+      <button id="btn-editor-save" class="btn primary small" data-i18n="editor.save">Speichern</button>
+      <div class="menu-wrap">
+        <button id="btn-editor-more" class="btn ghost icon-btn" aria-label="More" data-i18n-aria="editor.more">⋮</button>
+        <div id="editor-menu" class="menu hidden">
+          <button id="btn-editor-save-as" class="menu-item" data-i18n="editor.saveAs">Speichern unter</button>
+          <button id="btn-editor-goto" class="menu-item" data-i18n="editor.gotoLine">Gehe zu Zeile</button>
+          <button id="btn-editor-syntax" class="menu-item" data-i18n="editor.syntax">Syntaxhervorhebung</button>
+        </div>
+      </div>
     </header>
     <div id="editor-search" class="searchbar hidden">
-      <input id="editor-query" type="text" placeholder="Search" spellcheck="false" autocomplete="off">
-      <button id="btn-find-prev" class="btn">Prev</button>
-      <button id="btn-find-next" class="btn">Next</button>
-      <button id="btn-search-close" class="btn ghost">×</button>
+      <input id="editor-query" type="text" placeholder="Suchen" data-i18n-placeholder="editor.searchPlaceholder" spellcheck="false" autocomplete="off">
+      <span id="editor-count" class="search-count"></span>
+      <button id="btn-find-prev" class="btn small" data-i18n="editor.prev">Zurück</button>
+      <button id="btn-find-next" class="btn small" data-i18n="editor.next">Weiter</button>
+      <button id="btn-search-close" class="btn ghost small">×</button>
     </div>
     <div class="editor-wrap">
       <pre id="editor-gutter" class="editor-gutter" aria-hidden="true"></pre>
-      <textarea id="editor-text" class="editor-text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft"></textarea>
+      <div id="editor-area" class="editor-area">
+        <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
+        <textarea id="editor-text" class="editor-text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft"></textarea>
+      </div>
     </div>
     <div class="editor-meta"><span id="editor-stats"></span></div>
     <div id="editor-keybar" class="keybar">
@@ -163,9 +265,10 @@
     <div class="modal-card">
       <h2 id="modal-title"></h2>
       <p id="modal-msg" class="hidden"></p>
+      <pre id="modal-extra" class="modal-extra hidden"></pre>
       <input id="modal-input" class="hidden" type="text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="none">
       <div class="modal-actions">
-        <button id="modal-cancel" class="btn ghost">Cancel</button>
+        <button id="modal-cancel" class="btn ghost">Abbrechen</button>
         <button id="modal-ok" class="btn primary">OK</button>
       </div>
     </div>

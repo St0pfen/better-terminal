@@ -116,6 +116,18 @@
     );
   }
 
+  function formatMode(mode) {
+    if (mode == null || mode === '') return '';
+    const m = Number(mode);
+    if (!Number.isFinite(m) || m < 0) return '';
+    const bits = ['r', 'w', 'x'];
+    let out = '';
+    for (let i = 8; i >= 0; i--) {
+      out += (m & (1 << i)) ? bits[(8 - i) % 3] : '-';
+    }
+    return out;
+  }
+
   function b64ToBytes(b64) {
     if (!b64) return new Uint8Array(0);
     if (typeof atob === 'function') {
@@ -197,6 +209,697 @@
     };
   }
 
+  // ---------- i18n ----------
+
+  const STRINGS = {
+    de: {
+      'common.ok': 'OK',
+      'common.cancel': 'Abbrechen',
+      'common.close': 'Schließen',
+
+      'profiles.title': 'Profile',
+      'profiles.add': 'Hinzufügen',
+      'profiles.empty': 'Noch keine Profile. Tippe auf Hinzufügen, um deine erste SSH-Verbindung zu erstellen.',
+      'profiles.connect': 'Verbinden',
+      'profiles.edit': 'Bearbeiten',
+      'profiles.delete': 'Löschen',
+      'profiles.newTitle': 'Neues Profil',
+      'profiles.editTitle': 'Profil bearbeiten',
+      'profiles.cancel': 'Abbrechen',
+      'profiles.save': 'Speichern',
+      'profiles.name': 'Name',
+      'profiles.host': 'Host',
+      'profiles.port': 'Port',
+      'profiles.username': 'Benutzername',
+      'profiles.auth': 'Anmeldung',
+      'profiles.authPassword': 'Passwort',
+      'profiles.authKey': 'Privater Schlüssel',
+      'profiles.password': 'Passwort',
+      'profiles.keyLabel': 'Privater Schlüssel (PEM / OpenSSH)',
+      'profiles.keyHint': 'Leer lassen, um den gespeicherten Schlüssel zu behalten.',
+      'profiles.passphrase': 'Passphrase (optional)',
+      'profiles.generateKey': 'Ed25519-Schlüssel erzeugen',
+      'profiles.forgetHost': 'Host-Schlüssel vergessen',
+      'profiles.deleteProfile': 'Profil löschen',
+      'profiles.hostPlaceholder': 'example.com',
+      'profiles.saved': 'Profil gespeichert',
+      'profiles.deleted': 'Profil gelöscht',
+      'profiles.hostRequired': 'Host ist erforderlich',
+      'profiles.deleteTitle': 'Profil löschen',
+      'profiles.deleteMsg': '„{name}“ löschen?',
+      'profiles.hostForgotten': 'Host-Schlüssel vergessen',
+      'profiles.hostForgetTitle': 'Host-Schlüssel vergessen',
+      'profiles.hostForgetMsg': 'Gespeicherten Host-Schlüssel für {host}:{port} vergessen?',
+      'profiles.keyGeneratedTitle': 'Schlüssel erzeugt',
+      'profiles.keyGeneratedMsg': 'Öffentlicher Schlüssel ({algorithm}):',
+      'profiles.copy': 'Kopieren',
+      'profiles.close': 'Schließen',
+      'profiles.settings': 'Einstellungen',
+
+      'terminal.title': 'Terminal',
+      'terminal.back': 'Zurück',
+      'terminal.statusConnecting': 'verbinde',
+      'terminal.statusConnected': 'verbunden',
+      'terminal.statusDisconnected': 'getrennt',
+      'terminal.kb': 'Tastatur umschalten',
+      'terminal.copy': 'Kopieren',
+      'terminal.paste': 'Einfügen',
+      'terminal.sftp': 'SFTP',
+      'terminal.more': 'Mehr',
+      'terminal.copied': 'Kopiert',
+      'terminal.nothingSelected': 'Nichts ausgewählt',
+      'terminal.pasteFailed': 'Einfügen fehlgeschlagen',
+      'terminal.clipboardUnavailable': 'Zwischenablage nicht verfügbar',
+      'terminal.disconnected': 'Getrennt',
+      'terminal.disconnectedReason': 'Getrennt: {reason}',
+      'terminal.connectionError': 'Verbindungsfehler',
+      'terminal.notConnected': 'Nicht verbunden',
+      'terminal.hostKeyPinned': 'Neuer Host-Schlüssel gespeichert: {fp}',
+      'terminal.connectionLost': 'Verbindung verloren',
+      'terminal.reconnect': 'Neu verbinden',
+      'terminal.close': 'Schließen',
+      'terminal.closeTab': 'Tab schließen',
+      'terminal.newTab': 'Neuer Tab',
+      'terminal.backConfirmTitle': 'Tab schließen',
+      'terminal.backConfirmMsg': 'Verbindung zu {name} trennen?',
+      'terminal.cancel': 'Abbrechen',
+      'terminal.disconnect': 'Trennen',
+      'terminal.menuSmaller': 'Kleinere Schrift',
+      'terminal.menuLarger': 'Größere Schrift',
+      'terminal.menuSnippets': 'Snippets',
+      'terminal.menuSettings': 'Einstellungen',
+      'terminal.fontSize': 'Schriftgröße: {size}',
+      'terminal.tauriUnavailable': 'Tauri-Laufzeit nicht verfügbar',
+
+      'hostkey.title': 'Unbekannter Host-Schlüssel',
+      'hostkey.msg': 'Der Host {host}:{port} hat einen unbekannten Host-Schlüssel vorgelegt.\nAlgorithmus: {algorithm}\nFingerabdruck: {fingerprint}\n\nVertrauen?',
+      'hostkey.trust': 'Vertrauen & verbinden',
+      'hostkey.cancel': 'Abbrechen',
+      'hostkey.connecting': 'Verbinde…',
+
+      'settings.title': 'Einstellungen',
+      'settings.back': 'Zurück',
+      'settings.language': 'Sprache',
+      'settings.termFontSize': 'Terminal-Schriftgröße',
+      'settings.editorFontSize': 'Editor-Schriftgröße',
+      'settings.scrollback': 'Scrollback-Zeilen',
+      'settings.tabSize': 'Tab-Größe',
+      'settings.theme': 'Design',
+      'settings.themeDark': 'Dunkel',
+      'settings.themeLight': 'Hell',
+      'settings.term': 'TERM',
+      'settings.knownHosts': 'Bekannte Hosts',
+      'settings.snippets': 'Snippets',
+      'settings.snippetsSoon': 'Snippets sind noch nicht implementiert',
+      'settings.version': 'Better Terminal 0.2.0',
+      'settings.gear': 'Einstellungen',
+
+      'knownHosts.title': 'Bekannte Hosts',
+      'knownHosts.empty': 'Keine bekannten Hosts.',
+      'knownHosts.host': 'Host',
+      'knownHosts.port': 'Port',
+      'knownHosts.algorithm': 'Algorithmus',
+      'knownHosts.fingerprint': 'Fingerabdruck',
+      'knownHosts.added': 'Hinzugefügt',
+      'knownHosts.delete': 'Löschen',
+      'knownHosts.back': 'Zurück',
+      'knownHosts.deleteTitle': 'Host-Schlüssel vergessen',
+      'knownHosts.deleteMsg': '{host}:{port} vergessen?',
+      'knownHosts.forgotten': 'Host-Schlüssel vergessen',
+
+      'sftp.title': 'SFTP',
+      'sftp.back': 'Zurück',
+      'sftp.refresh': 'Aktualisieren',
+      'sftp.up': 'Hoch',
+      'sftp.newFile': 'Neue Datei',
+      'sftp.newFolder': 'Neuer Ordner',
+      'sftp.upload': 'Hochladen',
+      'sftp.empty': 'Dieser Ordner ist leer.',
+      'sftp.rename': 'Umbenennen',
+      'sftp.delete': 'Löschen',
+      'sftp.details': 'Details',
+      'sftp.newFileTitle': 'Neuer Dateiname',
+      'sftp.newFolderTitle': 'Neuer Ordnername',
+      'sftp.create': 'Erstellen',
+      'sftp.renameTitle': 'Umbenennen',
+      'sftp.fileCreated': 'Datei erstellt',
+      'sftp.folderCreated': 'Ordner erstellt',
+      'sftp.renamed': 'Umbenannt',
+      'sftp.deleteTitle': 'Löschen',
+      'sftp.deleteMsg': '„{name}“ löschen? Dies kann nicht rückgängig gemacht werden.',
+      'sftp.deleted': 'Gelöscht',
+      'sftp.download': 'Herunterladen',
+      'sftp.downloaded': 'Heruntergeladen',
+      'sftp.uploaded': 'Hochgeladen',
+      'sftp.dialogUnavailable': 'Dateiauswahl nicht verfügbar',
+      'sftp.detailsTitle': 'Details',
+      'sftp.detailsName': 'Name',
+      'sftp.detailsSize': 'Größe',
+      'sftp.detailsMtime': 'Geändert',
+      'sftp.detailsMode': 'Modus',
+      'sftp.detailsOwner': 'Eigentümer',
+      'sftp.close': 'Schließen',
+      'sftp.notConnected': 'Nicht verbunden',
+
+      'editor.back': 'Zurück',
+      'editor.undo': 'Rückgängig',
+      'editor.redo': 'Wiederholen',
+      'editor.search': 'Suchen',
+      'editor.save': 'Speichern',
+      'editor.more': 'Mehr',
+      'editor.searchPlaceholder': 'Suchen',
+      'editor.prev': 'Zurück',
+      'editor.next': 'Weiter',
+      'editor.close': 'Schließen',
+      'editor.saveAs': 'Speichern unter',
+      'editor.gotoLine': 'Gehe zu Zeile',
+      'editor.syntax': 'Syntaxhervorhebung',
+      'editor.syntaxOn': 'Syntaxhervorhebung: Ein',
+      'editor.syntaxOff': 'Syntaxhervorhebung: Aus',
+      'editor.stats': '{lines} Zeilen · {chars} Zeichen',
+      'editor.saved': 'Gespeichert',
+      'editor.notFound': 'Nicht gefunden',
+      'editor.unsavedTitle': 'Ungespeicherte Änderungen',
+      'editor.unsavedMsg': 'Ungespeicherte Änderungen verwerfen?',
+      'editor.discard': 'Verwerfen',
+      'editor.saveAsTitle': 'Speichern unter',
+      'editor.saveAsName': 'Neuer Dateiname',
+      'editor.gotoTitle': 'Gehe zu Zeile',
+      'editor.gotoPrompt': 'Zeilennummer (1–{max})',
+      'editor.mtimeChangedTitle': 'Datei geändert',
+      'editor.mtimeChangedMsg': 'Datei wurde auf dem Server geändert. Trotzdem überschreiben?',
+      'editor.overwrite': 'Überschreiben',
+      'editor.notConnected': 'Nicht verbunden',
+    },
+    en: {
+      'common.ok': 'OK',
+      'common.cancel': 'Cancel',
+      'common.close': 'Close',
+
+      'profiles.title': 'Profiles',
+      'profiles.add': 'Add',
+      'profiles.empty': 'No profiles yet. Tap Add to create your first SSH connection.',
+      'profiles.connect': 'Connect',
+      'profiles.edit': 'Edit',
+      'profiles.delete': 'Delete',
+      'profiles.newTitle': 'New profile',
+      'profiles.editTitle': 'Edit profile',
+      'profiles.cancel': 'Cancel',
+      'profiles.save': 'Save',
+      'profiles.name': 'Name',
+      'profiles.host': 'Host',
+      'profiles.port': 'Port',
+      'profiles.username': 'Username',
+      'profiles.auth': 'Auth',
+      'profiles.authPassword': 'Password',
+      'profiles.authKey': 'Private key',
+      'profiles.password': 'Password',
+      'profiles.keyLabel': 'Private key (PEM / OpenSSH)',
+      'profiles.keyHint': 'Leave empty to keep the stored key.',
+      'profiles.passphrase': 'Passphrase (optional)',
+      'profiles.generateKey': 'Generate ed25519 key',
+      'profiles.forgetHost': 'Forget host key',
+      'profiles.deleteProfile': 'Delete profile',
+      'profiles.hostPlaceholder': 'example.com',
+      'profiles.saved': 'Profile saved',
+      'profiles.deleted': 'Profile deleted',
+      'profiles.hostRequired': 'Host is required',
+      'profiles.deleteTitle': 'Delete profile',
+      'profiles.deleteMsg': 'Delete "{name}"?',
+      'profiles.hostForgotten': 'Host key forgotten',
+      'profiles.hostForgetTitle': 'Forget host key',
+      'profiles.hostForgetMsg': 'Forget the stored host key for {host}:{port}?',
+      'profiles.keyGeneratedTitle': 'Key generated',
+      'profiles.keyGeneratedMsg': 'Public key ({algorithm}):',
+      'profiles.copy': 'Copy',
+      'profiles.close': 'Close',
+      'profiles.settings': 'Settings',
+
+      'terminal.title': 'Terminal',
+      'terminal.back': 'Back',
+      'terminal.statusConnecting': 'connecting',
+      'terminal.statusConnected': 'connected',
+      'terminal.statusDisconnected': 'disconnected',
+      'terminal.kb': 'Toggle keyboard',
+      'terminal.copy': 'Copy',
+      'terminal.paste': 'Paste',
+      'terminal.sftp': 'SFTP',
+      'terminal.more': 'More',
+      'terminal.copied': 'Copied',
+      'terminal.nothingSelected': 'Nothing selected',
+      'terminal.pasteFailed': 'Paste failed',
+      'terminal.clipboardUnavailable': 'Clipboard unavailable',
+      'terminal.disconnected': 'Disconnected',
+      'terminal.disconnectedReason': 'Disconnected: {reason}',
+      'terminal.connectionError': 'Connection error',
+      'terminal.notConnected': 'Not connected',
+      'terminal.hostKeyPinned': 'New host key pinned: {fp}',
+      'terminal.connectionLost': 'Connection lost',
+      'terminal.reconnect': 'Reconnect',
+      'terminal.close': 'Close',
+      'terminal.closeTab': 'Close tab',
+      'terminal.newTab': 'New tab',
+      'terminal.backConfirmTitle': 'Close tab',
+      'terminal.backConfirmMsg': 'Disconnect from {name}?',
+      'terminal.cancel': 'Cancel',
+      'terminal.disconnect': 'Disconnect',
+      'terminal.menuSmaller': 'Smaller font',
+      'terminal.menuLarger': 'Larger font',
+      'terminal.menuSnippets': 'Snippets',
+      'terminal.menuSettings': 'Settings',
+      'terminal.fontSize': 'Font size: {size}',
+      'terminal.tauriUnavailable': 'Tauri runtime unavailable',
+
+      'hostkey.title': 'Unknown host key',
+      'hostkey.msg': 'The host {host}:{port} presented an unknown host key.\nAlgorithm: {algorithm}\nFingerprint: {fingerprint}\n\nTrust it?',
+      'hostkey.trust': 'Trust & connect',
+      'hostkey.cancel': 'Cancel',
+      'hostkey.connecting': 'Connecting…',
+
+      'settings.title': 'Settings',
+      'settings.back': 'Back',
+      'settings.language': 'Language',
+      'settings.termFontSize': 'Terminal font size',
+      'settings.editorFontSize': 'Editor font size',
+      'settings.scrollback': 'Scrollback lines',
+      'settings.tabSize': 'Tab size',
+      'settings.theme': 'Theme',
+      'settings.themeDark': 'Dark',
+      'settings.themeLight': 'Light',
+      'settings.term': 'TERM',
+      'settings.knownHosts': 'Known hosts',
+      'settings.snippets': 'Snippets',
+      'settings.snippetsSoon': 'Snippets are not implemented yet',
+      'settings.version': 'Better Terminal 0.2.0',
+      'settings.gear': 'Settings',
+
+      'knownHosts.title': 'Known hosts',
+      'knownHosts.empty': 'No known hosts.',
+      'knownHosts.host': 'Host',
+      'knownHosts.port': 'Port',
+      'knownHosts.algorithm': 'Algorithm',
+      'knownHosts.fingerprint': 'Fingerprint',
+      'knownHosts.added': 'Added',
+      'knownHosts.delete': 'Delete',
+      'knownHosts.back': 'Back',
+      'knownHosts.deleteTitle': 'Forget host key',
+      'knownHosts.deleteMsg': 'Forget {host}:{port}?',
+      'knownHosts.forgotten': 'Host key forgotten',
+
+      'sftp.title': 'SFTP',
+      'sftp.back': 'Back',
+      'sftp.refresh': 'Refresh',
+      'sftp.up': 'Up',
+      'sftp.newFile': 'New file',
+      'sftp.newFolder': 'New folder',
+      'sftp.upload': 'Upload',
+      'sftp.empty': 'This folder is empty.',
+      'sftp.rename': 'Rename',
+      'sftp.delete': 'Delete',
+      'sftp.details': 'Details',
+      'sftp.newFileTitle': 'New file name',
+      'sftp.newFolderTitle': 'New folder name',
+      'sftp.create': 'Create',
+      'sftp.renameTitle': 'Rename',
+      'sftp.fileCreated': 'File created',
+      'sftp.folderCreated': 'Folder created',
+      'sftp.renamed': 'Renamed',
+      'sftp.deleteTitle': 'Delete',
+      'sftp.deleteMsg': 'Delete "{name}"? This cannot be undone.',
+      'sftp.deleted': 'Deleted',
+      'sftp.download': 'Download',
+      'sftp.downloaded': 'Downloaded',
+      'sftp.uploaded': 'Uploaded',
+      'sftp.dialogUnavailable': 'File picker unavailable',
+      'sftp.detailsTitle': 'Details',
+      'sftp.detailsName': 'Name',
+      'sftp.detailsSize': 'Size',
+      'sftp.detailsMtime': 'Modified',
+      'sftp.detailsMode': 'Mode',
+      'sftp.detailsOwner': 'Owner',
+      'sftp.close': 'Close',
+      'sftp.notConnected': 'Not connected',
+
+      'editor.back': 'Back',
+      'editor.undo': 'Undo',
+      'editor.redo': 'Redo',
+      'editor.search': 'Search',
+      'editor.save': 'Save',
+      'editor.more': 'More',
+      'editor.searchPlaceholder': 'Search',
+      'editor.prev': 'Prev',
+      'editor.next': 'Next',
+      'editor.close': 'Close',
+      'editor.saveAs': 'Save as',
+      'editor.gotoLine': 'Go to line',
+      'editor.syntax': 'Syntax highlighting',
+      'editor.syntaxOn': 'Syntax highlighting: On',
+      'editor.syntaxOff': 'Syntax highlighting: Off',
+      'editor.stats': '{lines} lines · {chars} chars',
+      'editor.saved': 'Saved',
+      'editor.notFound': 'Not found',
+      'editor.unsavedTitle': 'Unsaved changes',
+      'editor.unsavedMsg': 'Discard unsaved changes?',
+      'editor.discard': 'Discard',
+      'editor.saveAsTitle': 'Save as',
+      'editor.saveAsName': 'New file name',
+      'editor.gotoTitle': 'Go to line',
+      'editor.gotoPrompt': 'Line number (1–{max})',
+      'editor.mtimeChangedTitle': 'File changed',
+      'editor.mtimeChangedMsg': 'File changed on the server. Overwrite anyway?',
+      'editor.overwrite': 'Overwrite',
+      'editor.notConnected': 'Not connected',
+    },
+  };
+
+  function interpolate(template, vars) {
+    if (!vars) return template;
+    return String(template).replace(/\{(\w+)\}/g, (match, key) => {
+      return Object.prototype.hasOwnProperty.call(vars, key) && vars[key] != null
+        ? String(vars[key])
+        : match;
+    });
+  }
+
+  function t(lang, key, vars) {
+    const table = STRINGS[lang] || STRINGS.de;
+    if (!Object.prototype.hasOwnProperty.call(table, key)) return key;
+    return interpolate(table[key], vars);
+  }
+
+  // ---------- Syntax highlighting ----------
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function langFromPath(path) {
+    const raw = String(path == null ? '' : path);
+    const base = raw.split('/').pop() || '';
+    const lower = base.toLowerCase();
+    if (
+      lower === '.bashrc' || lower === '.bash_profile' || lower === '.profile' ||
+      lower === '.zshrc' || lower === '.bash_logout' || lower === '.zshenv'
+    ) {
+      return 'sh';
+    }
+    const dot = lower.lastIndexOf('.');
+    const ext = dot > 0 ? lower.slice(dot + 1) : '';
+    switch (ext) {
+      case 'sh':
+      case 'bash':
+      case 'zsh':
+      case 'ksh':
+      case 'ash':
+      case 'bashrc':
+      case 'profile':
+        return 'sh';
+      case 'py':
+      case 'pyw':
+        return 'py';
+      case 'json':
+        return 'json';
+      case 'yaml':
+      case 'yml':
+        return 'yaml';
+      case 'ini':
+      case 'cfg':
+      case 'conf':
+      case 'toml':
+      case 'properties':
+      case 'service':
+        return 'ini';
+      case 'md':
+      case 'markdown':
+      case 'mdx':
+        return 'md';
+      default:
+        return 'text';
+    }
+  }
+
+  const SH_KEYWORDS = new Set([
+    'if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done',
+    'case', 'esac', 'in', 'function', 'select', 'time', 'export', 'local',
+    'readonly', 'declare', 'typeset', 'return', 'exit', 'break', 'continue',
+    'shift', 'set', 'unset', 'source', 'alias', 'unalias', 'echo', 'printf',
+    'test', 'read', 'cd', 'eval', 'exec', 'trap', 'true', 'false', 'sudo',
+  ]);
+
+  const PY_KEYWORDS = new Set([
+    'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue',
+    'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global',
+    'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass',
+    'raise', 'return', 'try', 'while', 'with', 'yield', 'True', 'False',
+    'None', 'self', 'match', 'case',
+  ]);
+
+  const JSON_KEYWORDS = new Set(['true', 'false', 'null']);
+  const YAML_KEYWORDS = new Set(['true', 'false', 'null', 'yes', 'no', 'on', 'off', '~']);
+  const INI_KEYWORDS = new Set(['true', 'false', 'null', 'yes', 'no']);
+
+  const OP_CHARS = '+-*/%=<>!&|^~?:.,;()[]{}';
+  const NUM_RE = /^(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/;
+
+  function pushToken(out, type, value) {
+    if (!value) return;
+    const last = out[out.length - 1];
+    if (last && last.t === type) last.v += value;
+    else out.push({ t: type, v: value });
+  }
+
+  function readString(s, i) {
+    const q = s[i];
+    let j = i + 1;
+    while (j < s.length) {
+      if (s[j] === '\\' && q !== "'") {
+        j += 2;
+        continue;
+      }
+      if (s[j] === q) {
+        j++;
+        break;
+      }
+      j++;
+    }
+    return j;
+  }
+
+  function scanCfg(s, cfg, out) {
+    const n = s.length;
+    let i = 0;
+    while (i < n) {
+      const c = s[i];
+      if (cfg.comment && cfg.comment(s, i)) {
+        pushToken(out, 'com', s.slice(i));
+        break;
+      }
+      if (c === '"' || c === "'" || (cfg.backtick && c === '`')) {
+        const j = readString(s, i);
+        pushToken(out, 'str', s.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (cfg.dollar && c === '$') {
+        const m = /^\$(?:\{[^}]*\}|\([^)]*\)|[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?$!-])/.exec(s.slice(i));
+        if (m) {
+          pushToken(out, 'str', m[0]);
+          i += m[0].length;
+          continue;
+        }
+      }
+      if (/[0-9]/.test(c)) {
+        const m = NUM_RE.exec(s.slice(i));
+        if (m) {
+          pushToken(out, 'num', m[0]);
+          i += m[0].length;
+          continue;
+        }
+      }
+      if (/[A-Za-z_$]/.test(c)) {
+        const m = cfg.wordRe.exec(s.slice(i));
+        const word = m[0];
+        pushToken(out, cfg.keywords.has(word) ? 'kw' : 'plain', word);
+        i += word.length;
+        continue;
+      }
+      if (cfg.opChars && cfg.opChars.indexOf(c) !== -1) {
+        let j = i;
+        while (j < n && cfg.opChars.indexOf(s[j]) !== -1) j++;
+        pushToken(out, 'op', s.slice(i, j));
+        i = j;
+        continue;
+      }
+      pushToken(out, 'plain', c);
+      i++;
+    }
+  }
+
+  const CFG_SH = {
+    keywords: SH_KEYWORDS,
+    wordRe: /^[A-Za-z_][A-Za-z0-9_]*/,
+    opChars: OP_CHARS,
+    backtick: true,
+    dollar: true,
+    comment: (s, i) => s[i] === '#' && (i === 0 || /\s/.test(s[i - 1])),
+  };
+
+  const CFG_PY = {
+    keywords: PY_KEYWORDS,
+    wordRe: /^[A-Za-z_][A-Za-z0-9_]*/,
+    opChars: OP_CHARS,
+    comment: (s, i) => s[i] === '#',
+  };
+
+  const CFG_JSON = {
+    keywords: JSON_KEYWORDS,
+    wordRe: /^[A-Za-z_][A-Za-z0-9_]*/,
+    opChars: OP_CHARS,
+    comment: null,
+  };
+
+  function tokenizeYaml(s, out) {
+    let i = 0;
+    const n = s.length;
+    while (i < n && (s[i] === ' ' || s[i] === '\t')) {
+      pushToken(out, 'plain', s[i]);
+      i++;
+    }
+    if (s[i] === '#') {
+      pushToken(out, 'com', s.slice(i));
+      return;
+    }
+    if (s[i] === '-' && (i + 1 === n || /\s/.test(s[i + 1]))) {
+      pushToken(out, 'op', '-');
+      i++;
+      while (i < n && (s[i] === ' ' || s[i] === '\t')) {
+        pushToken(out, 'plain', s[i]);
+        i++;
+      }
+    }
+    const keyMatch = /^([A-Za-z0-9_.-]+)(\s*:)(?=[ \t]|$)/.exec(s.slice(i));
+    if (keyMatch) {
+      pushToken(out, 'kw', keyMatch[1]);
+      pushToken(out, 'op', keyMatch[2]);
+      i += keyMatch[0].length;
+    }
+    scanCfg(
+      s.slice(i),
+      {
+        keywords: YAML_KEYWORDS,
+        wordRe: /^[A-Za-z_][A-Za-z0-9_]*/,
+        opChars: OP_CHARS,
+        comment: (str, idx) => str[idx] === '#' && (idx === 0 || /\s/.test(str[idx - 1])),
+      },
+      out
+    );
+  }
+
+  const INI_SCAN_CFG = {
+    keywords: INI_KEYWORDS,
+    wordRe: /^[A-Za-z_][A-Za-z0-9_]*/,
+    opChars: OP_CHARS,
+    comment: (str, idx) =>
+      (str[idx] === ';' || str[idx] === '#') && (idx === 0 || /\s/.test(str[idx - 1])),
+  };
+
+  function tokenizeIni(s, out) {
+    let i = 0;
+    const n = s.length;
+    while (i < n && (s[i] === ' ' || s[i] === '\t')) {
+      pushToken(out, 'plain', s[i]);
+      i++;
+    }
+    if (s[i] === ';' || s[i] === '#') {
+      pushToken(out, 'com', s.slice(i));
+      return;
+    }
+    const rest = s.slice(i);
+    const sec = /^(\[[^\]]*\])(.*)$/.exec(rest);
+    if (sec) {
+      pushToken(out, 'kw', sec[1]);
+      scanCfg(sec[2], INI_SCAN_CFG, out);
+      return;
+    }
+    const kv = /^([A-Za-z0-9_.-]+)(\s*=\s*)(.*)$/.exec(rest);
+    if (kv) {
+      pushToken(out, 'kw', kv[1]);
+      pushToken(out, 'op', kv[2]);
+      scanCfg(kv[3], INI_SCAN_CFG, out);
+      return;
+    }
+    scanCfg(rest, INI_SCAN_CFG, out);
+  }
+
+  function tokenizeMd(s, out) {
+    const n = s.length;
+    if (/^#{1,6}\s/.test(s)) {
+      pushToken(out, 'kw', s);
+      return;
+    }
+    let i = 0;
+    const list = /^(\s*)([-*+]|\d+\.)(\s+)/.exec(s);
+    if (list) {
+      pushToken(out, 'plain', list[1]);
+      pushToken(out, 'op', list[2]);
+      pushToken(out, 'plain', list[3]);
+      i = list[0].length;
+    }
+    while (i < n) {
+      if (s[i] === '`') {
+        let j = i;
+        while (j < n && s[j] === '`') j++;
+        const fence = s.slice(i, j);
+        const close = s.indexOf(fence, j);
+        if (close !== -1) {
+          pushToken(out, 'str', s.slice(i, close + fence.length));
+          i = close + fence.length;
+          continue;
+        }
+        pushToken(out, 'str', s.slice(i));
+        break;
+      }
+      if (s[i] === '*' && s[i + 1] === '*') {
+        const close = s.indexOf('**', i + 2);
+        if (close !== -1) {
+          pushToken(out, 'kw', s.slice(i, close + 2));
+          i = close + 2;
+          continue;
+        }
+      }
+      if (s[i] === '[') {
+        const m = /^\[([^\]]*)\]\(([^)]*)\)/.exec(s.slice(i));
+        if (m) {
+          pushToken(out, 'str', m[0]);
+          i += m[0].length;
+          continue;
+        }
+      }
+      pushToken(out, 'plain', s[i]);
+      i++;
+    }
+  }
+
+  function highlightTokens(line, lang) {
+    const s = String(line == null ? '' : line);
+    const l = String(lang || 'text').toLowerCase();
+    const out = [];
+    if (!s) return out;
+    if (l === 'sh') scanCfg(s, CFG_SH, out);
+    else if (l === 'py') scanCfg(s, CFG_PY, out);
+    else if (l === 'json') scanCfg(s, CFG_JSON, out);
+    else if (l === 'yaml') tokenizeYaml(s, out);
+    else if (l === 'ini') tokenizeIni(s, out);
+    else if (l === 'md') tokenizeMd(s, out);
+    else pushToken(out, 'plain', s);
+    return out;
+  }
+
   const BTLib = {
     applyCtrl,
     applyAlt,
@@ -208,12 +911,18 @@
     sortEntries,
     formatSize,
     formatMtime,
+    formatMode,
     b64ToBytes,
     bytesToText,
     editorAutoIndent,
     editorIndentTab,
     findNext,
     editorStats,
+    t,
+    STRINGS,
+    escapeHtml,
+    langFromPath,
+    highlightTokens,
   };
 
   root.BTLib = BTLib;

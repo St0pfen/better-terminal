@@ -80,10 +80,11 @@
 
       const actions = document.createElement('div');
       actions.className = 'sftp-row-actions';
-      for (const [label, cls] of [['Rename', 'btn ghost small'], ['Delete', 'btn danger ghost small']]) {
+      for (const [label, cls] of [['⋯', 'btn ghost small'], ['Rename', 'btn ghost small'], ['Delete', 'btn danger ghost small']]) {
         const b = document.createElement('button');
         b.className = cls;
         b.textContent = label;
+        if (label === '⋯') b.setAttribute('aria-label', 'Details');
         b.addEventListener('click', () => toast(label + ' ' + entry.name + ' (demo)'));
         actions.appendChild(b);
       }
@@ -123,7 +124,7 @@
       cursorBlink: true,
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
       fontSize: 14,
-      scrollback: 1000,
+      scrollback: 2000,
       theme: {
         background: '#0d1117',
         foreground: '#e6edf3',
@@ -202,12 +203,8 @@
       else if (btn.dataset.key) data = keySequence(btn.dataset.key);
       clearArmed();
       sendInput(data);
-      kbdWritten();
+      if (term) term.focus();
     });
-  }
-
-  function kbdWritten() {
-    if (term) term.focus();
   }
 
   // ---------- Sample editor ----------
@@ -224,10 +221,49 @@
   function initEditor() {
     const textarea = byId('editor-text');
     const gutter = byId('editor-gutter');
+    const highlight = byId('editor-highlight');
     const statsEl = byId('editor-stats');
     const dirtyEl = byId('editor-dirty');
+    const reportEl = byId('align-report');
     let original = SAMPLE_TEXT;
     textarea.value = SAMPLE_TEXT;
+
+    function renderHighlight() {
+      const lang = L.langFromPath('deploy.sh');
+      const lines = textarea.value.split('\n');
+      let html = '';
+      for (let i = 0; i < lines.length; i++) {
+        for (const tok of L.highlightTokens(lines[i], lang)) {
+          html += '<span class="tok-' + tok.t + '">' + L.escapeHtml(tok.v) + '</span>';
+        }
+        if (i < lines.length - 1) html += '\n';
+      }
+      highlight.innerHTML = html;
+    }
+
+    function syncLayout() {
+      const w = textarea.clientWidth;
+      const h = textarea.clientHeight;
+      if (w > 0) highlight.style.width = w + 'px';
+      if (h > 0) highlight.style.height = h + 'px';
+      highlight.scrollTop = textarea.scrollTop;
+      highlight.scrollLeft = textarea.scrollLeft;
+      gutter.scrollTop = textarea.scrollTop;
+    }
+
+    function report() {
+      if (!reportEl) return;
+      const cs = getComputedStyle(textarea);
+      const hs = getComputedStyle(highlight);
+      const keys = ['fontFamily', 'fontSize', 'lineHeight', 'paddingTop', 'paddingLeft', 'paddingRight', 'paddingBottom', 'letterSpacing', 'whiteSpace', 'overflowWrap', 'wordBreak', 'tabSize'];
+      const mismatches = keys.filter((k) => cs[k] !== hs[k]);
+      reportEl.textContent =
+        'align: fontMatch=' + (mismatches.length === 0) +
+        ' width=' + highlight.clientWidth + '/' + textarea.clientWidth +
+        ' height=' + highlight.clientHeight + '/' + textarea.clientHeight +
+        ' scrollSync=' + (highlight.scrollTop === textarea.scrollTop) +
+        (mismatches.length ? ' mismatch=' + mismatches.join(',') : '');
+    }
 
     function update() {
       const stats = L.editorStats(textarea.value);
@@ -237,6 +273,9 @@
       statsEl.textContent =
         stats.lines + (stats.lines === 1 ? ' line' : ' lines') + ' · ' + stats.chars + ' chars';
       dirtyEl.classList.toggle('hidden', textarea.value === original);
+      renderHighlight();
+      syncLayout();
+      report();
     }
 
     function autoIndent() {
@@ -265,9 +304,7 @@
     }
 
     textarea.addEventListener('input', update);
-    textarea.addEventListener('scroll', () => {
-      gutter.scrollTop = textarea.scrollTop;
-    });
+    textarea.addEventListener('scroll', syncLayout);
     textarea.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -324,7 +361,16 @@
       });
     }
 
+    window.addEventListener('resize', () => {
+      syncLayout();
+      report();
+    });
+
     update();
+    requestAnimationFrame(() => {
+      syncLayout();
+      report();
+    });
   }
 
   renderSftp(sftpPath);

@@ -170,3 +170,122 @@ test('editorStats counts lines and chars', () => {
   assert.deepEqual(BTLib.editorStats('a\nb'), { lines: 2, chars: 3 });
   assert.deepEqual(BTLib.editorStats('a\n'), { lines: 2, chars: 2 });
 });
+
+
+// ---------- v0.2 ----------
+
+test('t looks up strings, interpolates placeholders and falls back to the key', () => {
+  assert.equal(BTLib.t('de', 'profiles.title'), 'Profile');
+  assert.equal(BTLib.t('en', 'profiles.title'), 'Profiles');
+  assert.equal(BTLib.t('de', 'does.not.exist'), 'does.not.exist');
+  assert.equal(BTLib.t('de', 'sftp.deleteMsg', { name: 'foo.txt' }), '„foo.txt“ löschen? Dies kann nicht rückgängig gemacht werden.');
+  assert.equal(BTLib.t('en', 'sftp.deleteMsg', { name: 'foo.txt' }), 'Delete "foo.txt"? This cannot be undone.');
+  assert.match(BTLib.t('en', 'hostkey.msg', { host: 'h', port: 2222, algorithm: 'ssh-ed25519', fingerprint: 'SHA256:abc' }), /h:2222/);
+  assert.equal(BTLib.t('fr', 'profiles.title'), 'Profile', 'unknown language falls back to German');
+  assert.equal(BTLib.t('de', 'editor.stats', { lines: 3, chars: 42 }), '3 Zeilen · 42 Zeichen');
+  assert.equal(BTLib.t('en', 'editor.stats', { lines: 1, chars: 5 }), '1 lines · 5 chars');
+});
+
+test('de and en string tables have the same keys with non-empty values', () => {
+  const de = Object.keys(BTLib.STRINGS.de).sort();
+  const en = Object.keys(BTLib.STRINGS.en).sort();
+  assert.deepEqual(en, de);
+  for (const key of de) {
+    assert.equal(typeof BTLib.STRINGS.de[key], 'string', key);
+    assert.equal(typeof BTLib.STRINGS.en[key], 'string', key);
+    assert.ok(BTLib.STRINGS.de[key].length > 0, 'de empty: ' + key);
+    assert.ok(BTLib.STRINGS.en[key].length > 0, 'en empty: ' + key);
+  }
+});
+
+test('escapeHtml escapes markup characters', () => {
+  assert.equal(BTLib.escapeHtml('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
+  assert.equal(BTLib.escapeHtml('plain'), 'plain');
+  assert.equal(BTLib.escapeHtml(null), '');
+  assert.equal(BTLib.escapeHtml(42), '42');
+});
+
+test('langFromPath maps extensions and dotfiles', () => {
+  assert.equal(BTLib.langFromPath('/home/u/deploy.sh'), 'sh');
+  assert.equal(BTLib.langFromPath('script.BASH'), 'sh');
+  assert.equal(BTLib.langFromPath('.zshrc'), 'sh');
+  assert.equal(BTLib.langFromPath('.bashrc'), 'sh');
+  assert.equal(BTLib.langFromPath('main.py'), 'py');
+  assert.equal(BTLib.langFromPath('/etc/config.json'), 'json');
+  assert.equal(BTLib.langFromPath('docker-compose.yml'), 'yaml');
+  assert.equal(BTLib.langFromPath('config.yaml'), 'yaml');
+  assert.equal(BTLib.langFromPath('app.ini'), 'ini');
+  assert.equal(BTLib.langFromPath('settings.toml'), 'ini');
+  assert.equal(BTLib.langFromPath('README.md'), 'md');
+  assert.equal(BTLib.langFromPath('archive.tar.gz'), 'text');
+  assert.equal(BTLib.langFromPath('Dockerfile'), 'text');
+  assert.equal(BTLib.langFromPath(''), 'text');
+  assert.equal(BTLib.langFromPath(null), 'text');
+});
+
+function joinTokens(tokens) {
+  return tokens.map((tok) => tok.v).join('');
+}
+
+test('highlightTokens tokenizes shell and preserves the exact text', () => {
+  const line = 'if [ -f "$X" ]; then echo 42 # hi';
+  const tokens = BTLib.highlightTokens(line, 'sh');
+  assert.equal(joinTokens(tokens), line);
+  assert.ok(tokens.some((x) => x.t === 'kw' && x.v === 'if'));
+  assert.ok(tokens.some((x) => x.t === 'str' && x.v === '"$X"'));
+  assert.ok(tokens.some((x) => x.t === 'num' && x.v === '42'));
+  assert.ok(tokens.some((x) => x.t === 'com' && x.v === '# hi'));
+  for (const tok of tokens) {
+    assert.ok(['plain', 'kw', 'str', 'com', 'num', 'op'].includes(tok.t));
+    assert.ok(tok.v.length > 0);
+  }
+});
+
+test('highlightTokens tokenizes python, json, yaml, ini, md and text', () => {
+  const py = 'def f(x): return 1.5  # c';
+  const pyTokens = BTLib.highlightTokens(py, 'py');
+  assert.equal(joinTokens(pyTokens), py);
+  assert.ok(pyTokens.some((x) => x.t === 'kw' && x.v === 'def'));
+  assert.ok(pyTokens.some((x) => x.t === 'kw' && x.v === 'return'));
+  assert.ok(pyTokens.some((x) => x.t === 'num' && x.v === '1.5'));
+  assert.ok(pyTokens.some((x) => x.t === 'com' && x.v === '# c'));
+
+  const js = '{"a": true, "b": [1, null]}';
+  const jsTokens = BTLib.highlightTokens(js, 'json');
+  assert.equal(joinTokens(jsTokens), js);
+  assert.ok(jsTokens.some((x) => x.t === 'str' && x.v === '"a"'));
+  assert.ok(jsTokens.some((x) => x.t === 'kw' && x.v === 'true'));
+  assert.ok(jsTokens.some((x) => x.t === 'kw' && x.v === 'null'));
+  assert.ok(jsTokens.some((x) => x.t === 'num' && x.v === '1'));
+
+  const yml = 'name: "web"  # comment';
+  const ymlTokens = BTLib.highlightTokens(yml, 'yaml');
+  assert.equal(joinTokens(ymlTokens), yml);
+  assert.ok(ymlTokens.some((x) => x.t === 'kw' && x.v === 'name'));
+  assert.ok(ymlTokens.some((x) => x.t === 'str' && x.v === '"web"'));
+  assert.ok(ymlTokens.some((x) => x.t === 'com' && x.v === '# comment'));
+
+  const iniVal = BTLib.highlightTokens('port = 22', 'ini');
+  assert.equal(joinTokens(iniVal), 'port = 22');
+  assert.ok(iniVal.some((x) => x.t === 'kw' && x.v === 'port'));
+  assert.ok(iniVal.some((x) => x.t === 'num' && x.v === '22'));
+  const iniSection = BTLib.highlightTokens('[server]', 'ini');
+  assert.equal(joinTokens(iniSection), '[server]');
+  assert.ok(iniSection.some((x) => x.t === 'kw'));
+
+  const md = '## Title `code` and **bold**';
+  const mdTokens = BTLib.highlightTokens(md, 'md');
+  assert.equal(joinTokens(mdTokens), md);
+
+  assert.deepEqual(BTLib.highlightTokens('hello world', 'text'), [{ t: 'plain', v: 'hello world' }]);
+  assert.deepEqual(BTLib.highlightTokens('', 'sh'), []);
+  assert.deepEqual(BTLib.highlightTokens('x', 'unknown-lang'), [{ t: 'plain', v: 'x' }]);
+});
+
+test('formatMode renders rwx permission strings', () => {
+  assert.equal(BTLib.formatMode(0o755), 'rwxr-xr-x');
+  assert.equal(BTLib.formatMode(0o644), 'rw-r--r--');
+  assert.equal(BTLib.formatMode(0o600), 'rw-------');
+  assert.equal(BTLib.formatMode(0o40755), 'rwxr-xr-x');
+  assert.equal(BTLib.formatMode(null), '');
+});

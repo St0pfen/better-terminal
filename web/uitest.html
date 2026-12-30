@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -13,7 +13,7 @@
     .uitest-wrap { max-width: 520px; margin: 0 auto; padding: 14px 10px 30px; display: flex; flex-direction: column; gap: 18px; }
     .uitest-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 4px -10px; }
     .uitest .view { position: relative; inset: auto; height: 460px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .uitest .view .term-wrap { min-height: 0; }
+    .uitest .view .term-wrap { min-height: 0; position: relative; }
     .test-log { padding: 6px 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--surface); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .test-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 0 8px; }
     .test-toggle input { width: 18px; height: 18px; }
@@ -27,12 +27,21 @@
 
     <p class="uitest-label">Terminal + virtual key bar</p>
     <section id="view-terminal" class="view">
-      <header class="topbar">
-        <button class="btn ghost">Back</button>
+      <header class="topbar term-bar">
+        <button class="btn ghost small">Zurück</button>
         <h1>sample-server</h1>
-        <span id="term-status" class="status connected">connected</span>
-        <button class="btn primary">SFTP</button>
+        <span id="term-status" class="status connected">verbunden</span>
+        <button class="btn ghost small">⌨</button>
+        <button class="btn ghost small">Kopieren</button>
+        <button class="btn ghost small">Einfügen</button>
+        <button class="btn primary small">SFTP</button>
+        <button class="btn ghost small">⋮</button>
       </header>
+      <div class="tabstrip">
+        <div class="tab active"><span class="tab-label">sample-server</span><span class="tab-close">×</span></div>
+        <div class="tab"><span class="tab-label">prod</span><span class="tab-close">×</span></div>
+        <button class="tab-add">+</button>
+      </div>
       <div class="term-wrap">
         <div id="term-container" class="term-container"></div>
       </div>
@@ -58,6 +67,18 @@
           <button class="key" data-soft="-">-</button>
           <button class="key" data-soft="|">|</button>
         </div>
+        <div class="keyrow keyrow-2">
+          <button class="key" data-soft="~">~</button>
+          <button class="key" data-soft="*">*</button>
+          <button class="key" data-soft=";">;</button>
+          <button class="key" data-soft=":">:</button>
+          <button class="key" data-soft="!">!</button>
+          <button class="key" data-soft="?">?</button>
+          <button class="key" data-soft="=">=</button>
+          <button class="key" data-soft="$">$</button>
+          <button class="key" data-soft="&amp;">&amp;</button>
+          <button class="key" data-soft="&#92;">\</button>
+        </div>
         <div class="test-log" id="test-log">last input: —</div>
       </div>
     </section>
@@ -77,24 +98,29 @@
         <div class="sftp-actions">
           <button class="btn">New file</button>
           <button class="btn">New folder</button>
+          <button class="btn">Upload</button>
         </div>
         <div id="sftp-list" class="sftp-list"></div>
       </main>
     </section>
 
-    <p class="uitest-label">Touch-friendly editor</p>
+    <p class="uitest-label">Touch-friendly editor + highlight overlay</p>
     <section id="view-editor" class="view">
-      <header class="topbar">
-        <button class="btn ghost">Back</button>
+      <header class="topbar editor-bar">
+        <button class="btn ghost icon-btn" aria-label="Back">‹</button>
         <h1><span id="editor-name">deploy.sh</span><span id="editor-dirty" class="dirty hidden">●</span></h1>
-        <button class="btn ghost">Undo</button>
-        <button class="btn ghost">Redo</button>
-        <button class="btn ghost">Search</button>
-        <button class="btn primary">Save</button>
+        <button class="btn ghost icon-btn" aria-label="Undo">↶</button>
+        <button class="btn ghost icon-btn" aria-label="Redo">↷</button>
+        <button class="btn ghost icon-btn" aria-label="Search">⌕</button>
+        <button class="btn primary small">Speichern</button>
+        <button class="btn ghost icon-btn" aria-label="More">⋮</button>
       </header>
       <div class="editor-wrap">
         <pre id="editor-gutter" class="editor-gutter" aria-hidden="true"></pre>
-        <textarea id="editor-text" class="editor-text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="soft"></textarea>
+        <div id="editor-area" class="editor-area">
+          <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
+          <textarea id="editor-text" class="editor-text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft"></textarea>
+        </div>
       </div>
       <div class="editor-meta"><span id="editor-stats"></span></div>
       <div id="editor-keybar" class="keybar">
@@ -114,6 +140,7 @@
         </div>
       </div>
     </section>
+    <div class="test-log" id="align-report"></div>
 
   </div>
 
