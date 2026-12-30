@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 2026-12-30
+
+Added
+- Glassmorphism design pass (NN/g-sparing): ambient radial gradients on the
+  body, translucent blurred top bars, tab strip, SFTP path bar, key bar, cards,
+  inputs, tabs, keys, status pills, menus, toasts and modal sheets (stronger
+  blur + shadow), blurred modal backdrop, inset highlight edges and a soft
+  sheen on cards. Terminal and editor surfaces stay solid for readability.
+- Accessibility fallbacks: `prefers-reduced-transparency`, `prefers-contrast`
+  and missing `backdrop-filter` fall back to solid theme surfaces, no ambient.
+  Both dark and light themes have their own glass tokens.
+
 ## 0.2.1 — 2026-12-30
 
 Fixed
