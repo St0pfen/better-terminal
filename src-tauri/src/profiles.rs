@@ -29,6 +29,8 @@ pub struct Profile {
     pub key_text: String,
     #[serde(default)]
     pub has_key: bool,
+    #[serde(default)]
+    pub key_passphrase: String,
 }
 
 pub fn is_valid_id(id: &str) -> bool {

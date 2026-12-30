@@ -37,6 +37,7 @@ fn sample_profile() -> Profile {
         password: String::new(),
         key_text: "-----BEGIN OPENSSH PRIVATE KEY-----\nfake\n-----END OPENSSH PRIVATE KEY-----\n".into(),
         has_key: false,
+        key_passphrase: String::new(),
     }
 }
 

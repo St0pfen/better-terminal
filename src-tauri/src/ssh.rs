@@ -6,10 +6,10 @@ use russh::client::{Handle, Msg};
 use russh::keys::PublicKeyOrCertificate;
 use russh::{ChannelMsg, ChannelWriteHalf};
 use russh_sftp::client::SftpSession;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use crate::known_hosts;
-use crate::sftp::{self, RemoteEntry};
+use crate::known_hosts::{self, HostKeyOutcome};
+use crate::sftp::{self, FileStat, RemoteEntry};
 pub use crate::known_hosts::HostKeyInfo;
 
 pub type EventFn = Arc<dyn Fn(SshEvent) + Send + Sync>;
@@ -23,9 +23,29 @@ pub enum SshEvent {
     Error { message: String },
 }
 
+/// Return shape of `ssh_connect`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum ConnectOutcome {
+    Connected {
+        session_id: String,
+        host_key_fingerprint: String,
+        host_key_new: bool,
+    },
+    HostKeyUnknown {
+        host: String,
+        port: u16,
+        fingerprint: String,
+        algorithm: String,
+    },
+}
+
 pub enum AuthMethod {
     Password(String),
-    PrivateKey(String),
+    PrivateKey {
+        key_text: String,
+        passphrase: Option<String>,
+    },
 }
 
 pub struct ConnectParams {
@@ -34,6 +54,8 @@ pub struct ConnectParams {
     pub port: u16,
     pub username: String,
     pub auth: AuthMethod,
+    pub term: String,
+    pub accept_new_host_key: bool,
 }
 
 #[derive(Debug)]
@@ -49,7 +71,8 @@ pub struct ClientHandler {
     dir: PathBuf,
     host: String,
     port: u16,
-    result: Arc<Mutex<Option<Result<HostKeyInfo, String>>>>,
+    accept_new_host_key: bool,
+    result: Arc<Mutex<Option<Result<HostKeyOutcome, String>>>>,
 }
 
 impl russh::client::Handler for ClientHandler {
@@ -65,15 +88,22 @@ impl russh::client::Handler for ClientHandler {
             .to_bytes()
             .map_err(|e| HandlerError(format!("failed to encode server key: {e}")))?;
         let key_b64 = base64::engine::general_purpose::STANDARD.encode(&blob);
-        let checked = known_hosts::verify(&self.dir, &self.host, self.port, &algorithm, &key_b64);
-        match &checked {
-            Ok(info) => {
-                *self.result.lock().unwrap() = Some(Ok(info.clone()));
+        let checked = known_hosts::check_with_policy(
+            &self.dir,
+            &self.host,
+            self.port,
+            &algorithm,
+            &key_b64,
+            self.accept_new_host_key,
+        );
+        match checked {
+            Ok(outcome) => {
+                *self.result.lock().unwrap() = Some(Ok(outcome));
                 Ok(true)
             }
             Err(msg) => {
                 *self.result.lock().unwrap() = Some(Err(msg.clone()));
-                Err(HandlerError(msg.clone()))
+                Err(HandlerError(msg))
             }
         }
     }
@@ -127,6 +157,18 @@ impl SshSession {
         sftp::list(self.ensure_sftp().await?, path).await
     }
 
+    pub async fn stat(&mut self, path: &str) -> Result<FileStat, String> {
+        sftp::stat(self.ensure_sftp().await?, path).await
+    }
+
+    pub async fn upload(&mut self, remote_path: &str, uri: &str) -> Result<(), String> {
+        sftp::upload(self.ensure_sftp().await?, remote_path, uri).await
+    }
+
+    pub async fn download(&mut self, remote_path: &str, uri: &str) -> Result<(), String> {
+        sftp::download(self.ensure_sftp().await?, remote_path, uri).await
+    }
+
     pub async fn read_file(&mut self, path: &str) -> Result<String, String> {
         sftp::read(self.ensure_sftp().await?, path).await
     }
@@ -156,18 +198,25 @@ impl SshSession {
     }
 }
 
-fn decode_private_key(key_text: &str) -> Result<russh::keys::PrivateKey, String> {
-    // shortcut: encrypted private keys are rejected, add passphrase prompt when users need it
-    match russh::keys::decode_secret_key(key_text, None) {
+fn looks_encrypted(key_text: &str, err: &russh::keys::Error) -> bool {
+    let lower = err.to_string().to_lowercase();
+    key_text.contains("ENCRYPTED")
+        || lower.contains("encrypt")
+        || lower.contains("bcrypt")
+        || lower.contains("password")
+}
+
+/// Decode an OpenSSH/PEM private key. An empty passphrase means "none".
+pub fn decode_private_key(
+    key_text: &str,
+    passphrase: Option<&str>,
+) -> Result<russh::keys::PrivateKey, String> {
+    let pass = passphrase.filter(|p| !p.is_empty());
+    match russh::keys::decode_secret_key(key_text, pass) {
         Ok(key) => Ok(key),
         Err(e) => {
-            let lower = e.to_string().to_lowercase();
-            if key_text.contains("ENCRYPTED")
-                || lower.contains("encrypt")
-                || lower.contains("bcrypt")
-                || lower.contains("password")
-            {
-                Err("encrypted private keys are not supported yet".into())
+            if pass.is_none() && looks_encrypted(key_text, &e) {
+                Err("this key is encrypted - enter the passphrase".into())
             } else {
                 Err(format!("failed to read private key: {e}"))
             }
@@ -175,30 +224,84 @@ fn decode_private_key(key_text: &str) -> Result<russh::keys::PrivateKey, String>
     }
 }
 
+/// Result of a connection attempt (before authentication or after).
+pub enum ConnectResult {
+    Connected {
+        session: SshSession,
+        host_key: HostKeyInfo,
+    },
+    HostKeyUnknown {
+        host: String,
+        port: u16,
+        fingerprint: String,
+        algorithm: String,
+    },
+}
+
 pub async fn connect(
     params: ConnectParams,
     cols: u16,
     rows: u16,
     on_event: EventFn,
-) -> Result<(SshSession, HostKeyInfo), String> {
+) -> Result<ConnectResult, String> {
     let result = Arc::new(Mutex::new(None));
+    let host_trimmed = params.host.trim().to_string();
     let handler = ClientHandler {
         dir: params.config_dir.clone(),
         host: params.host.clone(),
         port: params.port,
+        accept_new_host_key: params.accept_new_host_key,
         result: result.clone(),
     };
     let config = Arc::new(russh::client::Config::default());
-    let mut handle = russh::client::connect(config, (params.host.as_str(), params.port), handler)
-        .await
-        .map_err(|e| e.0)?;
+    let mut handle = match russh::client::connect(
+        config,
+        (params.host.as_str(), params.port),
+        handler,
+    )
+    .await
+    {
+        Ok(handle) => handle,
+        Err(e) => {
+            let stored = result.lock().unwrap().take();
+            return Err(match stored {
+                Some(Err(msg)) => msg,
+                _ => e.0,
+            });
+        }
+    };
 
     let host_key = {
         let mut slot = result.lock().unwrap();
         match slot.take() {
-            Some(Ok(info)) => info,
+            Some(Ok(outcome)) => outcome,
             Some(Err(msg)) => return Err(msg),
             None => return Err("host key was not verified".into()),
+        }
+    };
+
+    let host_key = match host_key {
+        HostKeyOutcome::Known { fingerprint } => HostKeyInfo {
+            fingerprint,
+            is_new: false,
+        },
+        HostKeyOutcome::New { fingerprint } => HostKeyInfo {
+            fingerprint,
+            is_new: true,
+        },
+        HostKeyOutcome::Unknown {
+            fingerprint,
+            algorithm,
+        } => {
+            let _ = handle
+                .disconnect(russh::Disconnect::ByApplication, "", "en")
+                .await;
+            return Ok(ConnectResult::HostKeyUnknown {
+                host: host_trimmed,
+                port: params.port,
+                fingerprint,
+                algorithm,
+            });
         }
     };
 
@@ -210,8 +313,11 @@ pub async fn connect(
                 .map_err(|e| format!("authentication error: {e}"))?;
             res.success()
         }
-        AuthMethod::PrivateKey(key_text) => {
-            let key = decode_private_key(&key_text)?;
+        AuthMethod::PrivateKey {
+            key_text,
+            passphrase,
+        } => {
+            let key = decode_private_key(&key_text, passphrase.as_deref())?;
             let hash_alg = handle
                 .best_supported_rsa_hash()
                 .await
@@ -233,8 +339,10 @@ pub async fn connect(
         .channel_open_session()
         .await
         .map_err(|e| format!("channel open failed: {e}"))?;
+    let term = params.term.trim();
+    let term = if term.is_empty() { "xterm-256color" } else { term };
     channel
-        .request_pty(true, "xterm-256color", cols as u32, rows as u32, 0, 0, &[])
+        .request_pty(true, term, cols as u32, rows as u32, 0, 0, &[])
         .await
         .map_err(|e| format!("pty request failed: {e}"))?;
     channel
@@ -282,5 +390,5 @@ pub async fn connect(
         writer: write_half,
         sftp: None,
     };
-    Ok((session, host_key))
+    Ok(ConnectResult::Connected { session, host_key })
 }

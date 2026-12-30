@@ -1,11 +1,15 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use better_terminal_lib::ssh::{self, AuthMethod, ConnectParams, EventFn, HostKeyInfo, SshEvent, SshSession};
+use better_terminal_lib::ssh::{
+    self, AuthMethod, ConnectParams, ConnectResult, EventFn, HostKeyInfo, SshEvent, SshSession,
+};
 
 fn decode_b64(s: &str) -> Vec<u8> {
     use base64::Engine;
-    base64::engine::general_purpose::STANDARD.decode(s).unwrap_or_default()
+    base64::engine::general_purpose::STANDARD
+        .decode(s)
+        .unwrap_or_default()
 }
 
 fn concat_data(events: &[SshEvent]) -> Vec<u8> {
@@ -44,18 +48,47 @@ async fn real_server_echo_and_sftp_list_root() {
         sink.lock().unwrap().push(ev);
     });
 
-    let params = ConnectParams {
+    let make_params = |accept_new_host_key: bool| ConnectParams {
         config_dir: dir.clone(),
         host: host.clone(),
         port,
-        username: user,
-        auth: AuthMethod::Password(password),
+        username: user.clone(),
+        auth: AuthMethod::Password(password.clone()),
+        term: "xterm-256color".into(),
+        accept_new_host_key,
     };
 
+    // Unknown host key without acceptance: no pin, no auth.
+    match ssh::connect(make_params(false), 80, 24, on_event.clone())
+        .await
+        .expect("first connect")
+    {
+        ConnectResult::HostKeyUnknown {
+            host: h,
+            port: p,
+            fingerprint,
+            algorithm,
+        } => {
+            assert_eq!(h, host);
+            assert_eq!(p, port);
+            assert!(fingerprint.starts_with("SHA256:"), "fp: {fingerprint}");
+            assert!(!algorithm.is_empty());
+        }
+        ConnectResult::Connected { .. } => panic!("expected host_key_unknown on fresh dir"),
+    }
+    assert!(!dir.join("known_hosts.json").exists());
+
     let (mut session, hostkey): (SshSession, HostKeyInfo) =
-        ssh::connect(params, 80, 24, on_event).await.expect("connect");
+        match ssh::connect(make_params(true), 80, 24, on_event)
+            .await
+            .expect("connect")
+        {
+            ConnectResult::Connected { session, host_key } => (session, host_key),
+            ConnectResult::HostKeyUnknown { .. } => panic!("unexpected host key unknown"),
+        };
     assert!(!hostkey.fingerprint.is_empty());
     assert!(hostkey.fingerprint.starts_with("SHA256:"));
+    assert!(dir.join("known_hosts.json").exists());
 
     // The PTY echoes the typed command, so the marker must not appear verbatim
     // in the input line (e.g. `echo bt-ok` would match its own echo).
@@ -79,6 +112,31 @@ async fn real_server_echo_and_sftp_list_root() {
 
     let entries = session.list("/").await.expect("sftp list /");
     assert!(!entries.is_empty(), "root should not be empty");
+
+    // sftp_stat on an existing directory / file.
+    let stat = session.stat("/").await.expect("sftp stat /");
+    assert_eq!(stat.kind, "dir");
+    assert_eq!(stat.path, "/");
+
+    // Upload/download roundtrip through the host device_file path.
+    let home = session.home().await.expect("sftp home");
+    let remote = format!("{}/bt-it-upload.bin", home.trim_end_matches('/'));
+    let local_src = dir.join("upload.bin");
+    let local_dst = dir.join("download.bin");
+    let payload: Vec<u8> = (0..150_000u32).map(|i| (i % 253) as u8).collect();
+    std::fs::write(&local_src, &payload).unwrap();
+    let src_uri = format!("file://{}", local_src.display());
+    let dst_uri = format!("file://{}", local_dst.display());
+    session.upload(&remote, &src_uri).await.expect("upload");
+    let uploaded = session.stat(&remote).await.expect("stat uploaded");
+    assert_eq!(uploaded.kind, "file");
+    assert_eq!(uploaded.size, payload.len() as u64);
+    session
+        .download(&remote, &dst_uri)
+        .await
+        .expect("download");
+    assert_eq!(std::fs::read(&local_dst).unwrap(), payload);
+    session.remove(&remote).await.expect("remove uploaded");
 
     session.close().await;
     let _ = std::fs::remove_dir_all(&dir);
