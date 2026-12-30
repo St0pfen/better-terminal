@@ -14,6 +14,8 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val releaseKeystore = file("../../../../keystore.properties")
+
 android {
     compileSdk = 37
     namespace = "de.st0pfen.betterterminal"
@@ -24,6 +26,17 @@ android {
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+    }
+    signingConfigs {
+        create("release") {
+            if (releaseKeystore.exists()) {
+                val props = Properties().apply { releaseKeystore.inputStream().use { load(it) } }
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -39,6 +52,9 @@ android {
             }
         }
         getByName("release") {
+            if (releaseKeystore.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                enable = true
             }
