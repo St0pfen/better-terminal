@@ -9,6 +9,7 @@ pub mod text_file;
 pub mod commands;
 
 #[cfg(feature = "app")]
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(commands::Sessions::default())

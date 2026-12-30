@@ -57,7 +57,9 @@ async fn real_server_echo_and_sftp_list_root() {
     assert!(!hostkey.fingerprint.is_empty());
     assert!(hostkey.fingerprint.starts_with("SHA256:"));
 
-    session.write("echo bt-ok\n").await.expect("write");
+    // The PTY echoes the typed command, so the marker must not appear verbatim
+    // in the input line (e.g. `echo bt-ok` would match its own echo).
+    session.write("printf 'bt-ok-%d\\n' 42\n").await.expect("write");
 
     let deadline = Instant::now() + Duration::from_secs(15);
     let mut seen = false;
@@ -65,7 +67,7 @@ async fn real_server_echo_and_sftp_list_root() {
         {
             let evs = events.lock().unwrap();
             let data = concat_data(&evs);
-            if String::from_utf8_lossy(&data).contains("bt-ok") {
+            if String::from_utf8_lossy(&data).contains("bt-ok-42") {
                 // Ensure it's the command output, not just the echoed input.
                 seen = true;
                 break;
