@@ -214,6 +214,14 @@
     };
   }
 
+  // Terminal buffer lines -> copyable text: trim line ends, drop trailing blanks.
+  function bufferLinesToText(lines) {
+    if (!lines || !lines.length) return '';
+    const out = Array.from(lines, (line) => String(line == null ? '' : line).replace(/\s+$/, ''));
+    while (out.length && out[out.length - 1] === '') out.pop();
+    return out.join('\n');
+  }
+
   // ---------- i18n ----------
 
   const STRINGS = {
@@ -302,6 +310,15 @@
       'terminal.errAuth': 'Anmeldung fehlgeschlagen',
       'terminal.errRefused': 'Verbindung abgelehnt',
       'terminal.errHost': 'Host nicht gefunden',
+
+
+      'copy.title': 'Text kopieren',
+      'copy.hint': 'Lange drücken, um Text auszuwählen. Dann „Kopieren“ tippen – oder die Auswahl über das System-Menü kopieren.',
+      'copy.close': 'Schließen',
+      'copy.all': 'Alles kopieren',
+      'copy.copy': 'Kopieren',
+      'copy.copied': 'Kopiert',
+      'copy.empty': 'Kein Terminaltext',
 
       'hostkey.title': 'Unbekannter Host-Schlüssel',
       'hostkey.msg': 'Der Host {host}:{port} hat einen unbekannten Host-Schlüssel vorgelegt.\nAlgorithmus: {algorithm}\nFingerabdruck: {fingerprint}\n\nVertrauen?',
@@ -509,6 +526,15 @@
       'terminal.errAuth': 'Authentication failed',
       'terminal.errRefused': 'Connection refused',
       'terminal.errHost': 'Host not found',
+
+
+      'copy.title': 'Copy text',
+      'copy.hint': 'Long-press to select text, then tap Copy — or use the system menu.',
+      'copy.close': 'Close',
+      'copy.all': 'Copy all',
+      'copy.copy': 'Copy',
+      'copy.copied': 'Copied',
+      'copy.empty': 'No terminal text',
 
       'hostkey.title': 'Unknown host key',
       'hostkey.msg': 'The host {host}:{port} presented an unknown host key.\nAlgorithm: {algorithm}\nFingerprint: {fingerprint}\n\nTrust it?',
@@ -989,6 +1015,7 @@
     editorIndentTab,
     findNext,
     editorStats,
+    bufferLinesToText,
     t,
     friendlyError,
     STRINGS,

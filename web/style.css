@@ -1034,6 +1034,37 @@ button, input, select, textarea {
   backdrop-filter: var(--blur);
 }
 
+/* Copy sheet */
+
+.copy-card {
+  max-width: 560px;
+  height: 88%;
+  max-height: 88%;
+  overflow: hidden;
+}
+
+.copy-text {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre;
+  resize: none;
+  overflow: auto;
+  box-sizing: border-box;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+
 /* Toast */
 
 .toast {

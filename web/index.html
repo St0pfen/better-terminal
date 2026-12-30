@@ -257,6 +257,20 @@
     </div>
   </section>
 
+  <!-- Copy text sheet -->
+  <div id="copy-sheet" class="modal hidden">
+    <div class="modal-card copy-card">
+      <h2 data-i18n="copy.title">Text kopieren</h2>
+      <p class="hint" data-i18n="copy.hint">Lange drücken, um Text auszuwählen. Dann „Kopieren“ tippen – oder die Auswahl über das System-Menü kopieren.</p>
+      <textarea id="copy-text" class="copy-text" readonly spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+      <div class="modal-actions">
+        <button id="copy-close" class="btn ghost" data-i18n="copy.close">Schließen</button>
+        <button id="copy-all" class="btn" data-i18n="copy.all">Alles kopieren</button>
+        <button id="copy-selected" class="btn primary" data-i18n="copy.copy">Kopieren</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal -->
   <div id="modal" class="modal hidden">
     <div class="modal-card">

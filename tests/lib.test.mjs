@@ -311,6 +311,25 @@ test('terminal.extraKeys exists in both languages', () => {
   assert.equal(BTLib.t('en', 'terminal.extraKeys'), 'Extra keys');
 });
 
+test('bufferLinesToText trims line ends and drops trailing empty lines', () => {
+  assert.equal(BTLib.bufferLinesToText(['ls  ', 'foo ', '', '  ', 'bar\t']), 'ls\nfoo\n\n\nbar');
+  assert.equal(BTLib.bufferLinesToText(['  prompt$ ', '']), '  prompt$');
+  assert.equal(BTLib.bufferLinesToText(['', '   ', '']), '');
+  assert.equal(BTLib.bufferLinesToText([]), '');
+  assert.equal(BTLib.bufferLinesToText(null), '');
+  assert.equal(BTLib.bufferLinesToText(['a', '', 'b', '', '']), 'a\n\nb');
+  assert.equal(BTLib.bufferLinesToText(['  lead and trail  ']), '  lead and trail');
+});
+
+test('copy strings exist in both languages', () => {
+  assert.equal(BTLib.t('de', 'copy.title'), 'Text kopieren');
+  assert.equal(BTLib.t('en', 'copy.title'), 'Copy text');
+  assert.equal(BTLib.t('de', 'copy.copied'), 'Kopiert');
+  assert.equal(BTLib.t('en', 'copy.copy'), 'Copy');
+  assert.equal(BTLib.t('de', 'copy.empty'), 'Kein Terminaltext');
+  assert.equal(BTLib.t('en', 'copy.empty'), 'No terminal text');
+});
+
 test('keybarToggle flips persisted open state', () => {
   assert.equal(BTLib.keybarToggle('1'), '0');
   assert.equal(BTLib.keybarToggle('0'), '1');

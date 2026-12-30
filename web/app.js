@@ -1245,7 +1245,7 @@
     if (!s) return;
     const sel = s.term.getSelection();
     if (!sel) {
-      toast(t('terminal.nothingSelected'));
+      openCopySheet();
       return;
     }
     try {
@@ -1255,6 +1255,69 @@
       toast(errMsg(err), 'error');
     }
   }
+
+  // ---------- Copy sheet (native touch selection) ----------
+
+  const copySheet = byId('copy-sheet');
+  const copyText = byId('copy-text');
+
+  function terminalBufferText(session) {
+    const buf = session && session.term && session.term.buffer && session.term.buffer.active;
+    if (!buf) return '';
+    const lines = [];
+    for (let i = 0; i < buf.length; i++) {
+      const line = buf.getLine(i);
+      lines.push(line ? line.translateToString(true) : '');
+    }
+    return L.bufferLinesToText(lines);
+  }
+
+  function openCopySheet() {
+    const text = terminalBufferText(activeSession);
+    if (!text) {
+      toast(t('copy.empty'));
+      return;
+    }
+    // Close the soft keyboard without focusing the textarea so long-press
+    // selection works without the keyboard popping up.
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    copyText.value = text;
+    copySheet.classList.remove('hidden');
+    copyText.scrollTop = copyText.scrollHeight;
+  }
+
+  function closeCopySheet() {
+    copySheet.classList.add('hidden');
+  }
+
+  async function copyFromSheet(text) {
+    try {
+      await clipWrite(text);
+      toast(t('copy.copied'), 'success');
+      closeCopySheet();
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+  }
+
+  byId('copy-selected').addEventListener('click', () => {
+    const value = copyText.value;
+    const start = copyText.selectionStart;
+    const end = copyText.selectionEnd;
+    const text = start !== end && start != null && end != null ? value.slice(start, end) : value;
+    if (!text) return;
+    copyFromSheet(text);
+  });
+  byId('copy-all').addEventListener('click', () => {
+    if (!copyText.value) return;
+    copyFromSheet(copyText.value);
+  });
+  byId('copy-close').addEventListener('click', closeCopySheet);
+  copySheet.addEventListener('click', (e) => {
+    if (e.target === copySheet) closeCopySheet();
+  });
 
   async function pasteClipboard() {
     const s = activeSession;
@@ -1520,6 +1583,37 @@
   termHost.addEventListener('touchcancel', () => {
     pinch = null;
   }, { passive: true });
+
+  // Long-press on the terminal opens the copy sheet for touch selection.
+  let longPressTimer = null;
+  let longPressStart = null;
+  function cancelLongPress() {
+    if (longPressTimer) {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+    longPressStart = null;
+  }
+  termHost.addEventListener('touchstart', (e) => {
+    cancelLongPress();
+    if (e.touches.length !== 1) return;
+    const t0 = e.touches[0];
+    longPressStart = { x: t0.clientX, y: t0.clientY };
+    longPressTimer = setTimeout(() => {
+      longPressTimer = null;
+      longPressStart = null;
+      openCopySheet();
+    }, 500);
+  }, { passive: true });
+  termHost.addEventListener('touchmove', (e) => {
+    if (!longPressStart || !e.touches.length) return;
+    const t0 = e.touches[0];
+    if (Math.hypot(t0.clientX - longPressStart.x, t0.clientY - longPressStart.y) > 10) {
+      cancelLongPress();
+    }
+  }, { passive: true });
+  termHost.addEventListener('touchend', cancelLongPress, { passive: true });
+  termHost.addEventListener('touchcancel', cancelLongPress, { passive: true });
 
   // ---------- SFTP ----------
 
