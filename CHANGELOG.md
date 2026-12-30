@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 — 2026-12-30
+
+Added
+- App icon: dark indigo squircle with the app's glass pane (blue + teal ambient
+  glow, diagonal sheen) and a mint `>_` prompt; generated for Android (legacy +
+  adaptive foreground/background), desktop PNG/ICO/ICNS and the Android mipmaps
+  by `scripts/make-icon.py` + `cargo tauri icon icon-src/icon.json`.
+- README rewritten with fresh device screenshots (terminal, key bar, copy sheet,
+  SFTP, editor, profiles, settings, snippets, light theme).
+
+Fixed
+- Terminal rows now use `lineHeight: 1.2`: with 1.0 the DOM renderer clipped the
+  glyph box at the row height and underscores (ssh_config) were invisible.
+- Settings footer shows the real app version (read via `plugin:app|version`)
+  instead of the hard-coded 0.2.0 string.
+
 ## 0.5.1 — 2026-12-30
 
 Fixed

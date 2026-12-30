@@ -1,133 +1,135 @@
+<div align="center">
+
 # Better Terminal
 
-An Android SSH/SFTP terminal with a virtual key bar and a touch-friendly
-built-in text editor. Built with Tauri v2 (Rust core, WebView UI), so the whole
-SSH/SFTP stack runs on the phone — no localhost server, no external SDK.
+**SSH-Terminal, SFTP-Dateibrowser und Touch-Editor für Android — eine App, kein Server, keine Cloud.**
 
-Inspiration: Termius (feature shape, not code).
+[![Platform](https://img.shields.io/badge/Platform-Android%20(arm64)-3DDC84?logo=android&logoColor=white)](#installation)
+[![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
+[![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architektur)
+[![Version](https://img.shields.io/badge/Version-0.6.0-2DD4BF)](CHANGELOG.md)
+
+<img src="docs/screenshots/terminal.png" width="290" alt="Terminal mit Glas-Hintergrund">
+&nbsp;
+<img src="docs/screenshots/copy-sheet.png" width="290" alt="Text kopieren per Touch-Auswahl">
+&nbsp;
+<img src="docs/screenshots/sftp.png" width="290" alt="SFTP-Dateibrowser">
+
+</div>
+
+## Was kann sie?
+
+| | |
+|---|---|
+| **SSH-Terminal** | xterm.js + russh direkt auf dem Gerät: Passwort, unverschlüsselter oder passphrase-geschützter Schlüssel, Ed25519-Schlüssel erzeugen, Host-Key-Dialog mit SHA-256-Fingerprint, Known-Hosts-Liste, Verbindungs-Timeout mit klarer Fehlermeldung, Pinch-Zoom, Scrollback |
+| **Mehrere Tabs** | ein xterm pro Tab, Reconnect-Banner, Keep-Alive-Benachrichtigung solange eine Sitzung offen ist |
+| **Sondertasten** | einklappbare Leiste über der Tastatur: `Esc`, `Ctrl`, `Alt`, `Tab`, `← ↑ ↓ →` — `Ctrl`/`Alt` sind sticky, die Pfeile kennen den Application-Cursor-Mode von vim/tmux |
+| **Kopieren & Einfügen** | lange aufs Terminal drücken (oder Werkzeugleiste „Kopieren“) → Sheet mit dem Puffer, dort greift Androids eigene Text-Auswahl mit Griffen und Kopieren-Menü; zusätzlich „Alles kopieren“ und Einfügen aus der System-Zwischenablage |
+| **SFTP** | Stöbern, Textdateien im Editor öffnen, Details (Größe, mtime, Modus, Owner), Download/Upload über die System-Dialoge, Anlegen, Umbenennen, rekursiv Löschen |
+| **Touch-Editor** | Zeilennummern, Soft-Wrap, Auto-Indent, Tab 2/4/8, Undo/Redo, Suche mit Zähler, Springen zu Zeile, Speichern unter, Änderungs-Erkennung vor dem Überschreiben, Syntax-Highlighting (sh, py, json, yaml, ini, md), eigene Symbol-Leiste |
+| **Snippets & Verlauf** | Befehle als Snippet speichern, Pro-Session-Verlauf, Antippen sendet in das aktive Terminal |
+| **Design** | dunkles/helles Glas-Theme (Ambient-Verlauf, Backdrop-Blur, Fallbacks für `prefers-reduced-transparency`/`prefers-contrast`), Terminal auf Glas, Schriftgrößen, Scrollback, `TERM`, Deutsch/Englisch |
+
+## Screenshots
+
+Alle Bilder sind auf dem Gerät entstanden (Huawei P10, Android 10).
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/profiles.png" width="230" alt="Profiles"></td>
-    <td><img src="docs/screenshots/terminal.png" width="230" alt="Terminal + virtual keys"></td>
-    <td><img src="docs/screenshots/sftp.png" width="230" alt="SFTP browser"></td>
-    <td><img src="docs/screenshots/editor.png" width="230" alt="Editor with syntax highlighting"></td>
+    <td align="center"><img src="docs/screenshots/terminal.png" width="210" alt="Terminal"><br><sub>Terminal · Glas-Hintergrund</sub></td>
+    <td align="center"><img src="docs/screenshots/terminal-keys.png" width="210" alt="Sondertasten"><br><sub>Sondertasten ausgeklappt</sub></td>
+    <td align="center"><img src="docs/screenshots/copy-sheet.png" width="210" alt="Text kopieren"><br><sub>Kopieren per Touch-Auswahl</sub></td>
+    <td align="center"><img src="docs/screenshots/terminal-light.png" width="210" alt="Helles Theme"><br><sub>Helles Theme</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/settings.png" width="230" alt="Settings"></td>
-    <td><img src="docs/screenshots/snippets.png" width="230" alt="Snippets and command history"></td>
-    <td><img src="docs/screenshots/terminal-keyboard.png" width="230" alt="Terminal with key bar and keyboard"></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/sftp.png" width="210" alt="SFTP"><br><sub>SFTP-Dateibrowser</sub></td>
+    <td align="center"><img src="docs/screenshots/editor.png" width="210" alt="Editor"><br><sub>Editor mit Highlighting</sub></td>
+    <td align="center"><img src="docs/screenshots/snippets.png" width="210" alt="Snippets"><br><sub>Snippets & Verlauf</sub></td>
+    <td align="center"><img src="docs/screenshots/profiles.png" width="210" alt="Profile"><br><sub>Profile</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/settings.png" width="210" alt="Einstellungen"><br><sub>Einstellungen</sub></td>
+    <td align="center"><img src="icon-src/app-icon.png" width="210" alt="App-Icon"><br><sub>App-Icon</sub></td>
+    <td colspan="2" valign="middle">
+
+- **Kopieren:** lange aufs Terminal drücken → „Text kopieren“ → Wort lange drücken → Griffe ziehen → *Kopieren*
+- **Tastatur aus/ein:** Tastatur-Symbol in der Werkzeugleiste
+- **Sondertasten:** auf „▴ Sondertasten“ tippen (Zustand bleibt gespeichert)
+- **Zurück:** System-Zurück, bei offener Sitzung mit Rückfrage
+
+</td>
   </tr>
 </table>
 
-## Features
+## Installation
 
-- **SSH terminal** (xterm.js + russh): password, unencrypted or passphrase-protected
-  private key auth, Ed25519 key generation (copy public key), PTY with configurable
-  `TERM`, resize on rotation/soft keyboard, scrollback, host-key confirmation
-  dialog on first connect (SHA256 fingerprint) with mismatch refusal, known-hosts
-  view, cancel an in-flight connection.
-- **Multi-session tabs**: one xterm per tab, reconnect banner with "Reconnect",
-  keep-alive foreground service while a session is open.
-- **Terminal toolbar**: keyboard on/off, Copy, Paste (system clipboard), overflow
-  menu (font size, snippets, settings); pinch zoom.
-- **Virtual key bar** above the soft keyboard: row 1 `Esc`, sticky `Ctrl` / `Alt`
-  (one-shot), `Tab`, arrows (application cursor mode aware), `Home`/`End`/`PgUp`/`PgDn`,
-  `^C`, `^D`, `^Z`, `^L`, `/`, `-`, `|`; row 2 `~ * ; : ! ? = $ & \`; press-and-hold
-  key repeat; touch targets ≥ 44 px; does not steal terminal focus.
-- **SFTP file browser**: browse, open text files (≤ 2 MiB, UTF-8) in the editor,
-  details modal (size, mtime, mode, owner), download via system save dialog,
-  upload via system file picker, create files/folders, rename, recursive delete.
-- **Editor for touchscreens**: line-number gutter, soft wrap, auto-indent,
-  Tab size 2/4/8, undo/redo, search with counter, go-to-line, Save as, detects
-  remote changes before overwrite, syntax highlighting (sh/py/json/yaml/ini/md),
-  symbol key row.
-- **Snippets & command history**: save commands as snippets, per-session history,
-  tap to send into the active terminal.
-- **Settings** (German default, English selectable): language, terminal/editor
-  font size, scrollback, tab size, dark/light theme, `TERM`.
-- **Profiles**: stored on device in `app_config_dir()/profiles.json` (0600);
-  private keys in `app_config_dir()/keys/<id>.key` (0600); known hosts in
-  `app_config_dir()/known_hosts.json`.
-
-## Install
-
-APK (arm64-v8a, debug-key signed, sideload only) and Play bundle (release-signed):
-
-```
-dist/better-terminal-0.2.0-arm64-debugsigned.apk
-dist/better-terminal-0.2.0-release.aab
-```
-
-`adb install -r dist/better-terminal-0.2.0-arm64-debugsigned.apk`
-
-## Release bundle
-
-`keystore.properties` in the repo root (gitignored) points at the release keystore
-(`~/.android/better-terminal-release.keystore`, alias `better-terminal`; password
-backup in `~/.android/better-terminal-release.properties`, 0600). Then:
+Fertige APK (arm64-v8a, release-signiert) liegt im [`dist/`](dist/)-Ordner:
 
 ```sh
-./scripts/build-aab.sh      # cargo tauri android build --aab, signed release bundle -> dist/
+adb install -r better-terminal-0.6.0-arm64.apk
 ```
 
-Losing the keystore means you can never update the app on the Play Store again —
-back it up.
-## Architecture
+Nur Sideload — kein Play Store. Updates über dieselbe Signatur sind möglich, solange der
+Release-Keystore erhalten bleibt (Backup unter `~/.android/`).
 
-| Part | Location | Notes |
-|------|----------|-------|
-| Rust core | `src-tauri/src/` | `profiles`, `known_hosts`, `remote_path`, `text_file`, `ssh` (russh 0.67), `sftp` (russh-sftp 4) — no Tauri types, host-testable |
-| Tauri glue | `src-tauri/src/commands.rs`, `lib.rs` | 15 commands, feature `app`; host tests run with `--no-default-features` |
-| Web UI | `web/` | `lib.js` pure logic (Node-tested), `app.js` DOM + IPC, `vendor/` = xterm.js 5.5.0 + addon-fit |
-| UI preview | `web/uitest.html` | sample data, no Tauri — open via `python3 -m http.server` in `web/` |
-| Android shell | `src-tauri/gen/android/` | generated; `MainActivity` without edge-to-edge, manifest `adjustResize` so the key bar stays above the keyboard |
+## Bauen
 
-```
-web/app.js  ──invoke──▶  commands.rs  ──▶  ssh.rs / sftp.rs  ──▶  russh (TCP 22)
-     ▲                         │
-     └── Channel<SshEvent> ◀───┘   {type:"data", b64} | exit | closed | error
-```
-
-## Build
+Voraussetzungen: JDK 21, Android SDK (Platform 37, Build-Tools 37.0.0), NDK 29.0.13846066,
+Rust mit Android-Targets (`aarch64-linux-android`), `cargo-tauri` 2.
 
 ```sh
-./scripts/build-android.sh        # builds, zipaligns, signs, verifies -> dist/
+./scripts/build-android.sh     # baut, signiert und legt die APK in dist/ ab
+./scripts/build-aab.sh         # signiertes Play-Bundle (Release-Keystore via keystore.properties)
+
+python3 scripts/make-icon.py && cargo tauri icon icon-src/icon.json   # Icons neu erzeugen
 ```
 
-Needs JDK 21, Android SDK (platform 37, build-tools 37.0.0), NDK 29.0.13846066
-(the script exports `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`; override via env).
+Das Skript exportiert `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME` selbst (per Umgebung überschreibbar).
+Mit `keystore.properties` im Repo-Root signiert Gradle direkt mit dem Release-Keystore, sonst
+wird mit dem Android-Debug-Keystore signiert (`-debugsigned` im Dateinamen).
+
+## Architektur
+
+| Teil | Ort | Hinweis |
+|---|---|---|
+| Rust-Kern | `src-tauri/src/` | `ssh` (russh), `sftp` (russh-sftp), `profiles`, `known_hosts`, `remote_path`, `text_file`, `keygen` — ohne Tauri-Typen, auf dem Host testbar |
+| Tauri-Glue | `src-tauri/src/commands.rs`, `lib.rs` | IPC-Kommandos + Event-Channel `{type:"data" \| exit \| closed \| error}` |
+| Web-UI | `web/` | `lib.js` reine Logik (Node-getestet), `app.js` DOM + IPC, `vendor/` xterm.js 5.5 + addon-fit |
+| Vorschau | `web/uitest.html` | ohne Tauri, mit Beispieldaten — `python3 -m http.server` in `web/` |
+| Android-Shell | `src-tauri/gen/android/` | `MainActivity` ohne Edge-to-Edge, Manifest `adjustResize`, damit die Sondertasten über der Tastatur bleiben |
+| Icons | `scripts/make-icon.py`, `icon-src/`, `src-tauri/icons/` | ein Quell-Icon (Squircle + Glas + `>_`), `cargo tauri icon` erzeugt Android (legacy + adaptiv) und Desktop |
+
+```
+web/app.js ──invoke──▶ commands.rs ──▶ ssh.rs / sftp.rs ──▶ russh (TCP 22)
+    ▲                      │
+    └── Channel<SshEvent> ◀┘
+```
+
+Daten bleiben auf dem Gerät: `app_config_dir()/profiles.json`, `keys/<id>.key`, `known_hosts.json`
+(jeweils `0600`), Einstellungen/Snippets/Verlauf im WebView-`localStorage`.
 
 ## Tests
 
 ```sh
-cargo test --manifest-path src-tauri/Cargo.toml --no-default-features   # core unit tests
-node --test tests/lib.test.mjs                                         # web logic (i18n, highlighter, keys)
-# real-server integration test (needs an sshd):
+node --test tests/lib.test.mjs                                         # i18n, Highlighter, Puffer-Helfer
+cargo test --manifest-path src-tauri/Cargo.toml --no-default-features  # Kern inkl. Timeout-Test
+# Integration gegen einen echten sshd:
 BT_SSH_TEST=127.0.0.1:2222:tester:secret \
   cargo test --manifest-path src-tauri/Cargo.toml --no-default-features --test ssh_integration -- --ignored
 ```
 
-## Known limits
+## Grenzen
 
-- Private keys must be unencrypted (OpenSSH/PEM); encrypted keys produce a
-  clear error.
-- Editor is text-only (UTF-8, ≤ 2 MiB), no syntax highlighting, no binary
-  upload/download.
-- Single session at a time; no port forwarding, snippets or key generation.
-- The terminal's hidden input uses `inputmode="email"` on Android: that is what
-  stops SwiftKey/Gboard from auto-capitalising and autocorrecting commands. The
-  keyboard layout therefore shows email-style suggestions (`@`, `.com`).
-- APK is signed with the Android debug keystore — not Play-Store ready.
+- Private Schlüssel müssen unverschlüsselt vorliegen (OpenSSH/PEM); verschlüsselte bekommen eine klare Fehlermeldung.
+- Editor ist reiner Text (UTF-8, ≤ 2 MiB), keine Binärdateien.
+- Kein Port-Forwarding, kein Agent-Forwarding, kein Mosh.
+- Das versteckte Eingabefeld nutzt `inputmode="email"`: So schalten SwiftKey/Gboard Autokorrektur
+  und Großschreibung von Befehlen ab. Die Tastatur zeigt deshalb E-Mail-Vorschläge (`@`, `.com`).
+- APK ist arm64-only und wird nicht über den Play Store verteilt.
 
-## Layout
+## Danke
 
-```
-src-tauri/src/{lib,commands,ssh,sftp,profiles,known_hosts,remote_path,text_file}.rs
-src-tauri/tests/{core,ssh_integration}.rs
-web/{index.html,app.js,lib.js,style.css,uitest.html,uitest.js,vendor/}
-tests/lib.test.mjs
-scripts/build-android.sh
-docs/PLAN.md
-```
+- [xterm.js](https://xtermjs.org) (MIT) für die Terminal-Emulation
+- [russh](https://github.com/Eugeny/russh) / [russh-sftp](https://github.com/Eugeny/russh-sftp) für SSH und SFTP
+- [Tauri](https://tauri.app) als App-Shell
+- Inspiration: Termius (Funktionsumfang, kein Code)

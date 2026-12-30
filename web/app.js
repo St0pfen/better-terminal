@@ -293,6 +293,24 @@
     updateTerminalChrome();
     updateSyntaxLabel();
     if (editorOpen) updateEditorUI();
+    syncAppVersion();
+  }
+
+  // The footer version must follow the APK, not a hard-coded string.
+  let appVersionSynced = false;
+  function syncAppVersion() {
+    if (appVersionSynced) return;
+    const c = core();
+    if (!c) return;
+    appVersionSynced = true;
+    invoke('plugin:app|version')
+      .then((v) => {
+        if (!v) return;
+        document.querySelectorAll('.version').forEach((el) => {
+          el.textContent = 'Better Terminal ' + v;
+        });
+      })
+      .catch(() => {});
   }
 
   // ---------- Profiles ----------
@@ -807,6 +825,9 @@
       allowTransparency: true,
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
       fontSize: settings.termFontSize,
+      // Line height above 1: with 1 the DOM renderer clips the glyph box at the
+      // row height, which hides the underscore in filenames like ssh_config.
+      lineHeight: 1.2,
       scrollback: settings.scrollback,
       theme: termTheme(),
     });
