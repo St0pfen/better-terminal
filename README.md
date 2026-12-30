@@ -2,60 +2,62 @@
 
 # Better Terminal
 
-**SSH-Terminal, SFTP-Dateibrowser und Touch-Editor für Android — eine App, kein Server, keine Cloud.**
+**An SSH terminal, SFTP file browser and touch-friendly editor for Android — one app, no server, no cloud.**
 
 [![Platform](https://img.shields.io/badge/Platform-Android%20(arm64)-3DDC84?logo=android&logoColor=white)](#installation)
 [![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
-[![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architektur)
+[![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architecture)
 [![Version](https://img.shields.io/badge/Version-0.6.0-2DD4BF)](CHANGELOG.md)
 
-<img src="docs/screenshots/terminal.png" width="290" alt="Terminal mit Glas-Hintergrund">
+<img src="docs/screenshots/terminal.png" width="290" alt="Terminal with glass background">
 &nbsp;
-<img src="docs/screenshots/copy-sheet.png" width="290" alt="Text kopieren per Touch-Auswahl">
+<img src="docs/screenshots/copy-sheet.png" width="290" alt="Copy text with native touch selection">
 &nbsp;
-<img src="docs/screenshots/sftp.png" width="290" alt="SFTP-Dateibrowser">
+<img src="docs/screenshots/sftp.png" width="290" alt="SFTP file browser">
 
 </div>
 
-## Was kann sie?
+## What it does
 
 | | |
 |---|---|
-| **SSH-Terminal** | xterm.js + russh direkt auf dem Gerät: Passwort, unverschlüsselter oder passphrase-geschützter Schlüssel, Ed25519-Schlüssel erzeugen, Host-Key-Dialog mit SHA-256-Fingerprint, Known-Hosts-Liste, Verbindungs-Timeout mit klarer Fehlermeldung, Pinch-Zoom, Scrollback |
-| **Mehrere Tabs** | ein xterm pro Tab, Reconnect-Banner, Keep-Alive-Benachrichtigung solange eine Sitzung offen ist |
-| **Sondertasten** | einklappbare Leiste über der Tastatur: `Esc`, `Ctrl`, `Alt`, `Tab`, `← ↑ ↓ →` — `Ctrl`/`Alt` sind sticky, die Pfeile kennen den Application-Cursor-Mode von vim/tmux |
-| **Kopieren & Einfügen** | lange aufs Terminal drücken (oder Werkzeugleiste „Kopieren“) → Sheet mit dem Puffer, dort greift Androids eigene Text-Auswahl mit Griffen und Kopieren-Menü; zusätzlich „Alles kopieren“ und Einfügen aus der System-Zwischenablage |
-| **SFTP** | Stöbern, Textdateien im Editor öffnen, Details (Größe, mtime, Modus, Owner), Download/Upload über die System-Dialoge, Anlegen, Umbenennen, rekursiv Löschen |
-| **Touch-Editor** | Zeilennummern, Soft-Wrap, Auto-Indent, Tab 2/4/8, Undo/Redo, Suche mit Zähler, Springen zu Zeile, Speichern unter, Änderungs-Erkennung vor dem Überschreiben, Syntax-Highlighting (sh, py, json, yaml, ini, md), eigene Symbol-Leiste |
-| **Snippets & Verlauf** | Befehle als Snippet speichern, Pro-Session-Verlauf, Antippen sendet in das aktive Terminal |
-| **Design** | dunkles/helles Glas-Theme (Ambient-Verlauf, Backdrop-Blur, Fallbacks für `prefers-reduced-transparency`/`prefers-contrast`), Terminal auf Glas, Schriftgrößen, Scrollback, `TERM`, Deutsch/Englisch |
+| **SSH terminal** | xterm.js + russh running directly on the phone: password, unencrypted or passphrase-protected keys, Ed25519 key generation, host-key dialog with SHA-256 fingerprint, known-hosts list, connect timeout with a clear error message, pinch zoom, scrollback |
+| **Multiple tabs** | one xterm per tab, reconnect banner, keep-alive notification while a session is open |
+| **Special keys** | collapsible bar above the keyboard: `Esc`, `Ctrl`, `Alt`, `Tab`, `← ↑ ↓ →` — `Ctrl`/`Alt` are sticky, the arrows honour the application cursor mode of vim/tmux |
+| **Copy & paste** | long-press the terminal (or tap Copy in the toolbar) → a sheet with the terminal buffer, where Android's own text selection works (handles + system Copy menu); plus "Copy all" and paste from the system clipboard |
+| **SFTP** | browse, open text files in the editor, details (size, mtime, mode, owner), download/upload via the system pickers, create, rename, recursive delete |
+| **Touch editor** | line numbers, soft wrap, auto-indent, tab size 2/4/8, undo/redo, search with counter, go-to-line, save as, detects remote changes before overwriting, syntax highlighting (sh, py, json, yaml, ini, md), own symbol key row |
+| **Snippets & history** | save commands as snippets, per-session history, tap to send into the active terminal |
+| **Design** | dark/light glass theme (ambient gradient, backdrop blur, fallbacks for `prefers-reduced-transparency`/`prefers-contrast`), terminal on glass, font sizes, scrollback, `TERM`, German/English |
+
+> The UI defaults to German (the screenshots show it); English is selectable in Settings.
 
 ## Screenshots
 
-Alle Bilder sind auf dem Gerät entstanden (Huawei P10, Android 10).
+All screenshots were taken on a real device (Huawei P10, Android 10).
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/terminal.png" width="210" alt="Terminal"><br><sub>Terminal · Glas-Hintergrund</sub></td>
-    <td align="center"><img src="docs/screenshots/terminal-keys.png" width="210" alt="Sondertasten"><br><sub>Sondertasten ausgeklappt</sub></td>
-    <td align="center"><img src="docs/screenshots/copy-sheet.png" width="210" alt="Text kopieren"><br><sub>Kopieren per Touch-Auswahl</sub></td>
-    <td align="center"><img src="docs/screenshots/terminal-light.png" width="210" alt="Helles Theme"><br><sub>Helles Theme</sub></td>
+    <td align="center"><img src="docs/screenshots/terminal.png" width="210" alt="Terminal"><br><sub>Terminal · glass background</sub></td>
+    <td align="center"><img src="docs/screenshots/terminal-keys.png" width="210" alt="Special keys"><br><sub>Special keys expanded</sub></td>
+    <td align="center"><img src="docs/screenshots/copy-sheet.png" width="210" alt="Copy text"><br><sub>Copy via touch selection</sub></td>
+    <td align="center"><img src="docs/screenshots/terminal-light.png" width="210" alt="Light theme"><br><sub>Light theme</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/sftp.png" width="210" alt="SFTP"><br><sub>SFTP-Dateibrowser</sub></td>
-    <td align="center"><img src="docs/screenshots/editor.png" width="210" alt="Editor"><br><sub>Editor mit Highlighting</sub></td>
-    <td align="center"><img src="docs/screenshots/snippets.png" width="210" alt="Snippets"><br><sub>Snippets & Verlauf</sub></td>
-    <td align="center"><img src="docs/screenshots/profiles.png" width="210" alt="Profile"><br><sub>Profile</sub></td>
+    <td align="center"><img src="docs/screenshots/sftp.png" width="210" alt="SFTP"><br><sub>SFTP file browser</sub></td>
+    <td align="center"><img src="docs/screenshots/editor.png" width="210" alt="Editor"><br><sub>Editor with syntax highlighting</sub></td>
+    <td align="center"><img src="docs/screenshots/snippets.png" width="210" alt="Snippets"><br><sub>Snippets & history</sub></td>
+    <td align="center"><img src="docs/screenshots/profiles.png" width="210" alt="Profiles"><br><sub>Profiles</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings.png" width="210" alt="Einstellungen"><br><sub>Einstellungen</sub></td>
-    <td align="center"><img src="icon-src/app-icon.png" width="210" alt="App-Icon"><br><sub>App-Icon</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="210" alt="Settings"><br><sub>Settings</sub></td>
+    <td align="center"><img src="icon-src/app-icon.png" width="210" alt="App icon"><br><sub>App icon</sub></td>
     <td colspan="2" valign="middle">
 
-- **Kopieren:** lange aufs Terminal drücken → „Text kopieren“ → Wort lange drücken → Griffe ziehen → *Kopieren*
-- **Tastatur aus/ein:** Tastatur-Symbol in der Werkzeugleiste
-- **Sondertasten:** auf „▴ Sondertasten“ tippen (Zustand bleibt gespeichert)
-- **Zurück:** System-Zurück, bei offener Sitzung mit Rückfrage
+- **Copy:** long-press the terminal → "Text kopieren" → long-press a word → drag the handles → *Kopieren*
+- **Keyboard on/off:** keyboard icon in the toolbar
+- **Special keys:** tap "Sondertasten" (the state is remembered)
+- **Back:** system back, asks before dropping a live session
 
 </td>
   </tr>
@@ -63,41 +65,41 @@ Alle Bilder sind auf dem Gerät entstanden (Huawei P10, Android 10).
 
 ## Installation
 
-Fertige APK (arm64-v8a, release-signiert) liegt im [`dist/`](dist/)-Ordner:
+The signed APK (arm64-v8a) lives in [`dist/`](dist/):
 
 ```sh
 adb install -r better-terminal-0.6.0-arm64.apk
 ```
 
-Nur Sideload — kein Play Store. Updates über dieselbe Signatur sind möglich, solange der
-Release-Keystore erhalten bleibt (Backup unter `~/.android/`).
+Sideload only — not on the Play Store. Updates work with the same signature as long as the
+release keystore is kept (backup under `~/.android/`).
 
-## Bauen
+## Building
 
-Voraussetzungen: JDK 21, Android SDK (Platform 37, Build-Tools 37.0.0), NDK 29.0.13846066,
-Rust mit Android-Targets (`aarch64-linux-android`), `cargo-tauri` 2.
+Requirements: JDK 21, Android SDK (platform 37, build-tools 37.0.0), NDK 29.0.13846066,
+Rust with the Android target (`aarch64-linux-android`), `cargo-tauri` 2.
 
 ```sh
-./scripts/build-android.sh     # baut, signiert und legt die APK in dist/ ab
-./scripts/build-aab.sh         # signiertes Play-Bundle (Release-Keystore via keystore.properties)
+./scripts/build-android.sh     # builds, signs and drops the APK into dist/
+./scripts/build-aab.sh         # signed Play bundle (release keystore via keystore.properties)
 
-python3 scripts/make-icon.py && cargo tauri icon icon-src/icon.json   # Icons neu erzeugen
+python3 scripts/make-icon.py && cargo tauri icon icon-src/icon.json   # regenerate icons
 ```
 
-Das Skript exportiert `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME` selbst (per Umgebung überschreibbar).
-Mit `keystore.properties` im Repo-Root signiert Gradle direkt mit dem Release-Keystore, sonst
-wird mit dem Android-Debug-Keystore signiert (`-debugsigned` im Dateinamen).
+The script exports `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME` itself (override via env).
+With `keystore.properties` in the repo root Gradle signs with the release keystore directly,
+otherwise the Android debug keystore is used (`-debugsigned` in the filename).
 
-## Architektur
+## Architecture
 
-| Teil | Ort | Hinweis |
+| Part | Location | Notes |
 |---|---|---|
-| Rust-Kern | `src-tauri/src/` | `ssh` (russh), `sftp` (russh-sftp), `profiles`, `known_hosts`, `remote_path`, `text_file`, `keygen` — ohne Tauri-Typen, auf dem Host testbar |
-| Tauri-Glue | `src-tauri/src/commands.rs`, `lib.rs` | IPC-Kommandos + Event-Channel `{type:"data" \| exit \| closed \| error}` |
-| Web-UI | `web/` | `lib.js` reine Logik (Node-getestet), `app.js` DOM + IPC, `vendor/` xterm.js 5.5 + addon-fit |
-| Vorschau | `web/uitest.html` | ohne Tauri, mit Beispieldaten — `python3 -m http.server` in `web/` |
-| Android-Shell | `src-tauri/gen/android/` | `MainActivity` ohne Edge-to-Edge, Manifest `adjustResize`, damit die Sondertasten über der Tastatur bleiben |
-| Icons | `scripts/make-icon.py`, `icon-src/`, `src-tauri/icons/` | ein Quell-Icon (Squircle + Glas + `>_`), `cargo tauri icon` erzeugt Android (legacy + adaptiv) und Desktop |
+| Rust core | `src-tauri/src/` | `ssh` (russh), `sftp` (russh-sftp), `profiles`, `known_hosts`, `remote_path`, `text_file`, `keygen` — no Tauri types, testable on the host |
+| Tauri glue | `src-tauri/src/commands.rs`, `lib.rs` | IPC commands + event channel `{type:"data" \| exit \| closed \| error}` |
+| Web UI | `web/` | `lib.js` pure logic (Node-tested), `app.js` DOM + IPC, `vendor/` xterm.js 5.5 + addon-fit |
+| Preview | `web/uitest.html` | no Tauri, sample data — `python3 -m http.server` in `web/` |
+| Android shell | `src-tauri/gen/android/` | `MainActivity` without edge-to-edge, manifest `adjustResize` so the key bar stays above the keyboard |
+| Icons | `scripts/make-icon.py`, `icon-src/`, `src-tauri/icons/` | one source icon (squircle + glass + `>_`), `cargo tauri icon` generates Android (legacy + adaptive) and desktop |
 
 ```
 web/app.js ──invoke──▶ commands.rs ──▶ ssh.rs / sftp.rs ──▶ russh (TCP 22)
@@ -105,31 +107,32 @@ web/app.js ──invoke──▶ commands.rs ──▶ ssh.rs / sftp.rs ──�
     └── Channel<SshEvent> ◀┘
 ```
 
-Daten bleiben auf dem Gerät: `app_config_dir()/profiles.json`, `keys/<id>.key`, `known_hosts.json`
-(jeweils `0600`), Einstellungen/Snippets/Verlauf im WebView-`localStorage`.
+Data stays on the device: `app_config_dir()/profiles.json`, `keys/<id>.key`, `known_hosts.json`
+(all `0600`); settings, snippets and history live in the WebView's `localStorage`.
 
 ## Tests
 
 ```sh
-node --test tests/lib.test.mjs                                         # i18n, Highlighter, Puffer-Helfer
-cargo test --manifest-path src-tauri/Cargo.toml --no-default-features  # Kern inkl. Timeout-Test
-# Integration gegen einen echten sshd:
+node --test tests/lib.test.mjs                                         # i18n, highlighter, buffer helpers
+cargo test --manifest-path src-tauri/Cargo.toml --no-default-features  # core incl. timeout test
+# integration against a real sshd:
 BT_SSH_TEST=127.0.0.1:2222:tester:secret \
   cargo test --manifest-path src-tauri/Cargo.toml --no-default-features --test ssh_integration -- --ignored
 ```
 
-## Grenzen
+## Limitations
 
-- Private Schlüssel müssen unverschlüsselt vorliegen (OpenSSH/PEM); verschlüsselte bekommen eine klare Fehlermeldung.
-- Editor ist reiner Text (UTF-8, ≤ 2 MiB), keine Binärdateien.
-- Kein Port-Forwarding, kein Agent-Forwarding, kein Mosh.
-- Das versteckte Eingabefeld nutzt `inputmode="email"`: So schalten SwiftKey/Gboard Autokorrektur
-  und Großschreibung von Befehlen ab. Die Tastatur zeigt deshalb E-Mail-Vorschläge (`@`, `.com`).
-- APK ist arm64-only und wird nicht über den Play Store verteilt.
+- Private keys must be unencrypted (OpenSSH/PEM); encrypted ones produce a clear error message.
+- The editor is plain text only (UTF-8, ≤ 2 MiB), no binary files.
+- No port forwarding, no agent forwarding, no mosh.
+- The hidden input uses `inputmode="email"`: that is what stops SwiftKey/Gboard from
+  auto-capitalising and autocorrecting commands. The keyboard therefore shows email-style
+  suggestions (`@`, `.com`).
+- APK is arm64-only and not distributed through the Play Store.
 
-## Danke
+## Credits
 
-- [xterm.js](https://xtermjs.org) (MIT) für die Terminal-Emulation
-- [russh](https://github.com/Eugeny/russh) / [russh-sftp](https://github.com/Eugeny/russh-sftp) für SSH und SFTP
-- [Tauri](https://tauri.app) als App-Shell
-- Inspiration: Termius (Funktionsumfang, kein Code)
+- [xterm.js](https://xtermjs.org) (MIT) for the terminal emulation
+- [russh](https://github.com/Eugeny/russh) / [russh-sftp](https://github.com/Eugeny/russh-sftp) for SSH and SFTP
+- [Tauri](https://tauri.app) as the app shell
+- Inspiration: Termius (feature set, no code)
