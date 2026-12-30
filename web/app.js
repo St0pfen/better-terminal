@@ -120,6 +120,11 @@
       byId('modal-ok').textContent = opts.okLabel || t('common.ok');
       byId('modal-cancel').textContent = opts.cancelLabel || t('common.cancel');
       modalState = { resolve, isInput: !!opts.input };
+      // A confirm dialog has no input of its own: drop focus so the soft
+      // keyboard (open from the terminal) cannot squeeze the dialog off screen.
+      if (!opts.input && document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
       modalEl.classList.remove('hidden');
       if (opts.input) {
         setTimeout(() => {
@@ -222,7 +227,7 @@
 
   // ---------- Views ----------
 
-  const VIEW_NAMES = ['profiles', 'profile-form', 'settings', 'known-hosts', 'terminal', 'sftp', 'editor'];
+  const VIEW_NAMES = ['profiles', 'profile-form', 'settings', 'known-hosts', 'snippets', 'terminal', 'sftp', 'editor'];
   let currentView = 'profiles';
   let settingsReturn = 'profiles';
 
@@ -238,6 +243,9 @@
       renderSettings();
     } else if (name === 'known-hosts') {
       loadKnownHosts();
+    } else if (name === 'snippets') {
+      renderSnippets();
+      renderHistory();
     } else if (name === 'editor') {
       syncEditorLayout();
     }
@@ -280,6 +288,8 @@
     renderTabs();
     renderSettings();
     renderKnownHosts();
+    renderSnippets();
+    renderHistory();
     updateTerminalChrome();
     updateSyntaxLabel();
     if (editorOpen) updateEditorUI();
@@ -527,7 +537,7 @@
     showView(prev === 'terminal' || prev === 'profile-form' || prev === 'sftp' || prev === 'editor' ? prev : 'profiles');
   });
   byId('btn-known-hosts').addEventListener('click', () => showView('known-hosts'));
-  byId('btn-snippets').addEventListener('click', () => toast(t('settings.snippetsSoon')));
+  byId('btn-snippets').addEventListener('click', () => openSnippets('settings'));
 
   // ---------- Known hosts ----------
 
@@ -600,6 +610,179 @@
   }
 
   byId('btn-known-back').addEventListener('click', () => showView('settings'));
+
+  // ---------- Snippets & command history ----------
+
+  const SNIPPETS_KEY = 'bt_snippets';
+  const HISTORY_KEY = 'bt_history';
+  const HISTORY_MAX = 50;
+  let snippetsReturn = 'settings';
+
+  function loadStore(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const v = raw ? JSON.parse(raw) : [];
+      return Array.isArray(v) ? v : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveStore(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {
+      /* storage may be unavailable */
+    }
+  }
+
+  let snippets = loadStore(SNIPPETS_KEY);
+  let cmdHistory = loadStore(HISTORY_KEY);
+
+  function openSnippets(returnTo) {
+    if (returnTo) snippetsReturn = returnTo;
+    showView('snippets');
+  }
+
+  function renderSnippets() {
+    const listEl = byId('snippet-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    byId('snippet-empty').classList.toggle('hidden', snippets.length > 0);
+    snippets.forEach((sn, idx) => {
+      const row = document.createElement('div');
+      row.className = 'snippet-row';
+      const main = document.createElement('button');
+      main.className = 'snippet-main';
+      const name = document.createElement('span');
+      name.className = 'snippet-name';
+      name.textContent = sn.name;
+      const cmd = document.createElement('span');
+      cmd.className = 'snippet-cmd';
+      cmd.textContent = sn.command;
+      main.appendChild(name);
+      main.appendChild(cmd);
+      main.addEventListener('click', () => sendCommand(sn.command));
+      const del = document.createElement('button');
+      del.className = 'btn danger ghost small';
+      del.textContent = t('snippets.delete');
+      del.addEventListener('click', async () => {
+        const ok = await modalConfirm(
+          t('snippets.deleteTitle'),
+          t('snippets.deleteMsg', { name: sn.name }),
+          t('snippets.delete'),
+          t('common.cancel')
+        );
+        if (!ok) return;
+        snippets.splice(idx, 1);
+        saveStore(SNIPPETS_KEY, snippets);
+        renderSnippets();
+        toast(t('snippets.deleted'));
+      });
+      row.appendChild(main);
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderHistory() {
+    const listEl = byId('history-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    byId('history-empty').classList.toggle('hidden', cmdHistory.length > 0);
+    cmdHistory.slice(0, 20).forEach((line, idx) => {
+      const row = document.createElement('div');
+      row.className = 'snippet-row';
+      const main = document.createElement('button');
+      main.className = 'snippet-main';
+      const cmd = document.createElement('span');
+      cmd.className = 'snippet-cmd';
+      cmd.textContent = line;
+      main.appendChild(cmd);
+      main.addEventListener('click', () => sendCommand(line));
+      const del = document.createElement('button');
+      del.className = 'btn ghost small';
+      del.setAttribute('aria-label', t('snippets.remove'));
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        cmdHistory.splice(idx, 1);
+        saveStore(HISTORY_KEY, cmdHistory);
+        renderHistory();
+      });
+      row.appendChild(main);
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+  }
+
+  function pushHistory(line) {
+    const value = String(line || '').trim();
+    if (!value) return;
+    cmdHistory = cmdHistory.filter((h) => h !== value);
+    cmdHistory.unshift(value);
+    if (cmdHistory.length > HISTORY_MAX) cmdHistory.length = HISTORY_MAX;
+    saveStore(HISTORY_KEY, cmdHistory);
+    renderHistory();
+  }
+
+  // Collect the user's keyboard/paste input per session into a line buffer.
+  function trackHistory(session, data) {
+    if (!session) return;
+    if (!session.inputBuf) session.inputBuf = '';
+    for (const ch of String(data)) {
+      if (ch === '\r' || ch === '\n') {
+        pushHistory(session.inputBuf);
+        session.inputBuf = '';
+      } else if (ch === '\x7f' || ch === '\b') {
+        session.inputBuf = session.inputBuf.slice(0, -1);
+      } else if (ch === '\x03' || ch === '\x15') {
+        session.inputBuf = '';
+      } else if (ch.charCodeAt(0) >= 32) {
+        session.inputBuf += ch;
+      }
+    }
+  }
+
+  function sessionForInput() {
+    if (activeSession && activeSession.id) return activeSession;
+    return sessions.find((s) => s.id) || null;
+  }
+
+  function sendCommand(command) {
+    const s = sessionForInput();
+    if (!s) {
+      toast(t('snippets.noTerminal'), 'error');
+      return;
+    }
+    sendInput(s, command + '\n');
+    pushHistory(command);
+    toast(t('snippets.sent'));
+    if (s !== activeSession) setActiveSession(s);
+    showView('terminal');
+    if (s.term) {
+      setTimeout(() => {
+        if (s.term) s.term.focus();
+      }, 60);
+    }
+  }
+
+  byId('btn-snippets-back').addEventListener('click', () => {
+    showView(snippetsReturn === 'terminal' ? 'terminal' : 'settings');
+  });
+
+  byId('btn-snippet-add').addEventListener('click', async () => {
+    const name = await modalPrompt(t('snippets.nameTitle'), '', t('snippets.save'));
+    if (name == null) return;
+    const command = await modalPrompt(t('snippets.cmdTitle'), '', t('snippets.save'));
+    if (command == null) return;
+    const cleanName = String(name).trim();
+    const cleanCmd = String(command).trim();
+    if (!cleanName || !cleanCmd) return;
+    snippets.push({ name: cleanName, command: cleanCmd });
+    saveStore(SNIPPETS_KEY, snippets);
+    renderSnippets();
+    toast(t('snippets.saved'), 'success');
+  });
 
   // ---------- Terminal sessions ----------
 
@@ -772,6 +955,7 @@
     const s = session || activeSession;
     if (!s || !data) return;
     if (!s.id) return;
+    trackHistory(s, data);
     invoke('ssh_write', { sessionId: s.id, data }).catch((err) => toast(errMsg(err), 'error'));
   }
 
@@ -1091,7 +1275,7 @@
   });
   byId('btn-term-snippets').addEventListener('click', () => {
     closeMenus();
-    toast(t('settings.snippetsSoon'));
+    openSnippets('terminal');
   });
   byId('btn-term-settings').addEventListener('click', () => {
     closeMenus();
