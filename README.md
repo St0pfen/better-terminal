@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%20(arm64)-3DDC84?logo=android&logoColor=white)](#installation)
 [![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architecture)
-[![Version](https://img.shields.io/badge/Version-0.6.0-2DD4BF)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.7.0-2DD4BF)](CHANGELOG.md)
 
 <img src="docs/screenshots/terminal.png" width="290" alt="Terminal with glass background">
 &nbsp;
@@ -30,7 +30,8 @@
 | **Snippets & history** | save commands as snippets, per-session history, tap to send into the active terminal |
 | **Design** | dark/light glass theme (ambient gradient, backdrop blur, fallbacks for `prefers-reduced-transparency`/`prefers-contrast`), terminal on glass, font sizes, scrollback, `TERM`, German/English |
 
-> The UI defaults to German (the screenshots show it); English is selectable in Settings.
+> The UI follows the device language: German when the device is set to German, English otherwise.
+> A fixed language ("Automatic (device)", Deutsch, English) can be chosen in Settings; the screenshots show the German UI.
 
 ## Screenshots
 
@@ -68,7 +69,7 @@ All screenshots were taken on a real device (Huawei P10, Android 10).
 The signed APK (arm64-v8a) lives in [`dist/`](dist/):
 
 ```sh
-adb install -r better-terminal-0.6.0-arm64.apk
+adb install -r better-terminal-0.7.0-arm64.apk
 ```
 
 Sideload only — not on the Play Store. Updates work with the same signature as long as the

@@ -341,7 +341,7 @@
       'settings.knownHosts': 'Bekannte Hosts',
       'settings.snippets': 'Snippets',
       'settings.snippetsSoon': 'Snippets sind noch nicht implementiert',
-      'settings.version': 'Better Terminal 0.6.0',
+      'settings.version': 'Better Terminal 0.7.0',
       'settings.gear': 'Einstellungen',
 
       'knownHosts.title': 'Bekannte Hosts',
@@ -558,7 +558,7 @@
       'settings.knownHosts': 'Known hosts',
       'settings.snippets': 'Snippets',
       'settings.snippetsSoon': 'Snippets are not implemented yet',
-      'settings.version': 'Better Terminal 0.6.0',
+      'settings.version': 'Better Terminal 0.7.0',
       'settings.gear': 'Settings',
 
       'knownHosts.title': 'Known hosts',

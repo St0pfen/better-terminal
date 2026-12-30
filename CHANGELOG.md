@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2026-12-30
+
+Changed
+- UI language now follows the device language: German when the device language
+  starts with `de`, otherwise English (fallback). The Settings language select
+  gets an "Automatisch (Gerät)" / "Automatic (device)" option and defaults to it;
+  `BTLib.resolveLang()` does the tag mapping, `t()` falls back to English for
+  unknown languages, and the app re-translates on `languagechange` while in auto.
+
 ## 0.6.0 — 2026-12-30
 
 Added
