@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+Changed
+- Terminal special-key bar reduced to Esc, Ctrl, Alt, Tab and the four arrow
+  keys; the symbol row and Home/End/PgUp/PgDn/^C/^D/^Z/^L/`/`/`-`/`|` are gone.
+- The key bar is now collapsible: a slim "Sondertasten" handle at the bottom
+  toggles it (default collapsed to give the terminal more room, state is
+  remembered in localStorage).
+- Terminal background is glassy: xterm renders transparent over the glass
+  surface (`--glass` + backdrop blur) so the ambient background shows through.
+
 ## 0.3.0 — 2026-12-30
 
 Added

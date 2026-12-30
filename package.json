@@ -1,6 +1,6 @@
 {
   "name": "better-terminal",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Better Terminal - Android SSH/SFTP terminal (web UI logic tests; no bundler, no runtime dependencies)",
   "scripts": {
