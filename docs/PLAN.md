@@ -193,3 +193,189 @@ selection; test the pure function and wire it in `app.js` via
 Upload/download of binary files, port forwarding, key generation, snippets,
 multiple tabs/sessions, syntax highlighting, Play Store packaging, preview
 Axum server.
+
+---
+
+# v0.2 — Feature round (fixed contract)
+
+Everything below is decided. Do not redesign names, shapes or UX labels; ask for
+nothing. Code-facing language: English. UI strings go through the i18n table
+(German is the default language, English selectable).
+
+## New / changed Tauri commands (Rust agent owns, Web agent calls)
+
+Tauri args are camelCase in JS (`session_id` → `sessionId`, `accept_new_host_key`
+→ `acceptNewHostKey`).
+
+```rust
+// profiles: add field (serde default "")
+struct Profile { /* existing */ , key_passphrase: String }
+
+// ConnectOutcome replaces ConnectInfo as return of ssh_connect
+#[serde(tag = "status", rename_all = "snake_case")]
+enum ConnectOutcome {
+  Connected { session_id: String, host_key_fingerprint: String, host_key_new: bool },
+  HostKeyUnknown { host: String, port: u16, fingerprint: String, algorithm: String },
+}
+
+#[tauri::command] fn ssh_connect(id: String, cols: u16, rows: u16,
+    accept_new_host_key: bool, term: String,
+    on_event: tauri::ipc::Channel<SshEvent>) -> Result<ConnectOutcome, String>
+#[tauri::command] fn ssh_cancel(id: String) -> Result<(), String>
+#[tauri::command] fn ssh_keygen(id: String) -> Result<GeneratedKey, String>
+#[tauri::command] fn known_hosts_list() -> Result<Vec<KnownHost>, String>
+// existing hostkey_forget(host, port) stays
+#[tauri::command] fn sftp_stat(session_id: String, path: String) -> Result<FileStat, String>
+#[tauri::command] fn sftp_upload(session_id: String, remote_path: String, uri: String) -> Result<(), String>
+#[tauri::command] fn sftp_download(session_id: String, remote_path: String, uri: String) -> Result<(), String>
+#[tauri::command] fn keep_alive(enabled: bool) -> Result<(), String>
+```
+
+```rust
+struct GeneratedKey { public_key_line: String, fingerprint: String, algorithm: String }
+// public_key_line = "<algo> <base64> better-terminal@<profile name>"; fingerprint = "SHA256:..."
+struct KnownHost { host: String, port: u16, algorithm: String, fingerprint: String, added_at: Option<i64> }
+struct FileStat { path: String, kind: String /* file|dir|symlink */, size: u64, mode: u32, mtime: Option<i64>, uid: u32, gid: u32 }
+```
+
+Behaviour:
+- `ssh_connect` host-key logic: known+matching → proceed; `HostKeyUnknown` when
+  unknown and `accept_new_host_key == false` (abort before auth, do NOT pin);
+  unknown + `accept_new_host_key == true` → pin (set `host_key_new: true`) and
+  connect; mismatch → `Err("host key mismatch: ...")`. `term` is the PTY TERM
+  string (trimmed, fallback `xterm-256color`).
+- `ssh_cancel(id)`: cancels an in-flight `ssh_connect` for that profile id
+  (atomic/notify in state; `ssh_connect` returns `Err("cancelled")`). Unknown id = no-op.
+- `ssh_keygen(id)`: generates ed25519 (russh keys), stores OpenSSH private key in
+  `keys/<id>.key` (0600), sets profile `auth = "key"`, `has_key = true`, and
+  returns the public key line. Fails for unknown profile id.
+- Private key auth: `decode_secret_key(key_text, passphrase_or_none)`;
+  encrypted key + empty passphrase → `Err("this key is encrypted - enter the passphrase")`.
+- `sftp_stat`: lstat/attr of a remote path (kind symlink detection).
+- `sftp_upload` / `sftp_download`: move raw bytes between the device URI given by
+  the dialog plugin and SFTP (no size cap; chunk writes). On Android the URI is
+  `content://` → resolve through JNI (`ContentResolver.openInputStream` /
+  `openOutputStream`) using ndk_context; on the host accept `file://` and plain
+  paths (`std::fs`). Keep this behind a small `device_file` module with a host
+  implementation (so host tests work) and `#[cfg(target_os = "android")]` JNI path.
+- `keep_alive(true)`: start a foreground service ("Better Terminal" notification,
+  channel `bt_connection`, low importance) + `FLAG_KEEP_SCREEN_ON` if simple;
+  `keep_alive(false)`: stop it. A small native Android plugin (Kotlin, Tauri
+  mobile plugin pattern, `register_android_plugin`) exposes start/stop to Rust.
+  Add R8 keep rules for the plugin/service classes (`proguard-rules.pro`).
+  If the native plugin cannot be made to build, fall back to a JNI call into a
+  Kotlin helper class with static methods and report the fallback in obstacles.
+- Plugins to add (v2 line): `tauri-plugin-clipboard-manager = "2"`,
+  `tauri-plugin-dialog = "2"` (register both in `run()`); JS globals
+  `window.__TAURI__.clipboardManager.{readText,writeText}` and
+  `window.__TAURI__.dialog.{open,save}` (verify the exact global names from the
+  plugin sources / injected `api-iife.js`; report in evidence). If the JS global
+  is not exposed, document the invoke path (`plugin:clipboard-manager|...`) so the
+  web agent can fall back to `invoke`.
+
+## Web UI additions (Web agent owns)
+
+### i18n (`web/lib.js` + `web/app.js`)
+- `BTLib.t(lang, key, vars?)` pure lookup over a `STRINGS = { de: {...}, en: {...} }`
+  table (German = default, keys for every visible label, aria-label, placeholder,
+  toast, modal title/button). `lang` stored in settings; switching re-renders the
+  app. All existing hardcoded strings in `index.html`/`app.js` move to the table
+  (HTML: `data-i18n="key"`, `data-i18n-placeholder="key"`), `document.documentElement.lang`
+  follows.
+- `lib.test.mjs` covers: de/en have the same key set, missing key returns the key,
+  placeholder interpolation.
+
+### Settings (`localStorage` key `bt_settings`, JSON)
+```js
+{ lang: 'de', termFontSize: 14, editorFontSize: 15, scrollback: 2000,
+  tabSize: 2, theme: 'dark', term: 'xterm-256color' }
+```
+- Settings view (reachable from a gear button in the Profiles topbar):
+  language select, terminal font size (12–24), editor font size (13–22), scrollback
+  (500–10000), tab size (2/4/8), theme (dark/light), TERM string, links to
+  "Known hosts" and "Snippets", version line `Better Terminal 0.2.0`.
+- Light theme = alternative CSS variables under `[data-theme="light"]` (readable
+  contrast, terminal xterm theme switched accordingly).
+
+### Terminal UX
+- Toolbar: Back, title, status pill, then icon buttons `⌨` (toggle soft keyboard:
+  focus/blur xterm textarea), `Copy` (copies `term.getSelection()`, toast
+  "Copied"/"Nothing selected"), `Paste` (clipboard read → `sendInput(text)`),
+  `SFTP`, `⋮` overflow (font smaller/larger, snippets, settings).
+- Key bar row 1 unchanged; row 2 (same scroll container or a second scrollable
+  row, height ≥ 44px): `~  *  ;  :  !  ?  =  $  &  \` plus `↑`/`↓` history? No:
+  row 2 = symbols only. Key repeat: holding a key (`pointerdown` > 400 ms) repeats
+  it every 80 ms until `pointerup`/`pointercancel` (all key-bar keys except the
+  sticky toggles Ctrl/Alt).
+- Pinch zoom on the terminal: 2-finger gesture adjusts `termFontSize` (12–24),
+  `fit()` + `ssh_resize`; persisted.
+- Reconnect banner: when a session ends unexpectedly (`closed`/`error` while the
+  view is open) show a sticky banner under the toolbar:
+  "Connection lost" + button "Reconnect" (reconnects the same profile into the
+  SAME tab, fresh terminal content preserved? → keep the old buffer visible and
+  write a line `\r\n[reconnected]\r\n` on success; new session id, new channel)
+  + "Close". The tab stays usable.
+- Multi-session tabs: a horizontally scrollable tab strip under the toolbar with
+  one tab per open session (`name`, close `×`), plus `+` (opens profiles to pick
+  the next host; the profiles "Connect" then opens a new tab instead of replacing).
+  Each session owns its own `Terminal` instance + container; switching tabs fits
+  the shown terminal and calls `focus()`. `Back` closes the current tab (disconnect
+  → confirm if connected) and shows the previous tab or the profiles view when
+  none are left. `+` on a tab that connected replaces? No: always new tab.
+- Connect flow with host-key dialog: `ssh_connect(..., acceptNewHostKey=false)`; on
+  `{status:"host_key_unknown"}` open a modal showing `host:port`, algorithm and
+  fingerprint with buttons "Cancel" and "Trust & connect" (primary) → call again
+  with `acceptNewHostKey=true`. While connecting, `Back` calls `ssh_cancel(profileId)`
+  and discards the pending tab.
+
+### Profiles / auth / security
+- Form: password or private key; with key auth add "Passphrase (optional)"
+  password field and a "Generate ed25519 key" button (existing profiles only;
+  invokes `ssh_keygen(id)`, then shows a modal with the public key line + "Copy"
+  button via clipboard).
+- Known hosts view (from settings): list from `known_hosts_list()` (host, port,
+  algorithm, fingerprint, date), delete button per row (`hostkey_forget`).
+- `keep_alive(true)` after a successful connect; `keep_alive(false)` when the last
+  session closes / app disconnects all (best effort; ignore errors).
+
+### SFTP
+- Upload button (actions bar): `dialog.open({ multiple:false })` → upload into the
+  current remote directory as basename of the picked URI (`decodeURIComponent`
+  last path segment) using `sftp_upload`; refresh list after.
+- Per-file row: button `⋯` (aria "Details") opens a modal with size, mtime, mode
+  (rwx string), uid/gid and buttons "Download" (`dialog.save({ defaultPath: name })`
+  → `sftp_download`) and "Close". Existing Rename/Delete buttons stay.
+- Editor: "Save as" in the overflow/actions (`⋮` in the editor topbar or a text
+  button if space allows): modal prompt for the new file name (same directory) →
+  `sftp_write` to the new path, update editor path/name, toast.
+- External change check: `sftp_stat` on open → store `mtime`; on Save, stat again;
+  if mtime differs → confirm modal "File changed on the server. Overwrite anyway?".
+
+### Editor
+- Tab size from settings (spaces), `editorIndentTab(value, start, end, tabSize)`.
+- Search counter `3/12` next to the query, wraps; go-to-line via `⋮` menu / modal.
+- `⋮` menu in the editor toolbar: Save as, Go to line, Syntax highlighting on/off.
+- Syntax highlighting: overlay `<pre id="editor-highlight" class="editor-highlight">`
+  behind the textarea (`color: transparent; caret-color: var(--text)` on the
+  textarea, identical font/padding/line-height/wrap), tokens from
+  `BTLib.highlightTokens(line, lang)` (`langFromPath(path)` → sh|py|json|yaml|ini|md|text)
+  returning `[{t:'plain'|'kw'|'str'|'com'|'num'|'op', v:'...'}]`; HTML-escape token
+  text. Tests in `lib.test.mjs` for tokenizer + langFromPath + escape.
+
+### Multi-session / reconnect data shape (web only)
+```js
+session = { id, profile, term, fit, container, channel, seq, status, bannerEl?, stats }
+```
+Keep it local to `app.js`; no new lib functions required besides the i18n ones.
+
+## Tests
+
+- Rust host tests: known_hosts_list, keygen roundtrip (public key matches stored
+  key, profile has_key/auth set), passphrase key error, hash/ssh_connect outcome
+  serialization, new remote path/stat helpers.
+- Node tests: `t()` de/en parity, highlightTokens/langFromPath, escapeHtml, and
+  keep all existing tests green.
+- Device: build APK (`./scripts/build-android.sh`), install, exercise the new
+  flows (hostkey dialog on a fresh known_hosts, keybar row 2, settings, SFTP
+  details/download via SAF picker, editor highlighting, tabs, keep_alive
+  notification in the status bar).
