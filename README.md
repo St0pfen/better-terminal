@@ -8,6 +8,7 @@
 [![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architecture)
 [![Version](https://img.shields.io/badge/Version-0.7.0-2DD4BF)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/License-MIT-2DD4BF.svg)](LICENSE)
 
 <img src="docs/screenshots/terminal.png" width="290" alt="Terminal with glass background">
 &nbsp;
@@ -137,3 +138,8 @@ BT_SSH_TEST=127.0.0.1:2222:tester:secret \
 - [russh](https://github.com/Eugeny/russh) / [russh-sftp](https://github.com/Eugeny/russh-sftp) for SSH and SFTP
 - [Tauri](https://tauri.app) as the app shell
 - Inspiration: Termius (feature set, no code)
+
+## License
+
+MIT — see [LICENSE](LICENSE). Bundled third-party code keeps its own license
+(xterm.js: MIT, see the header in `web/vendor/xterm.js`).
