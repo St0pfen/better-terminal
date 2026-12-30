@@ -329,6 +329,7 @@
       'settings.title': 'Einstellungen',
       'settings.back': 'Zurück',
       'settings.language': 'Sprache',
+      'settings.langAuto': 'Automatisch (Gerät)',
       'settings.termFontSize': 'Terminal-Schriftgröße',
       'settings.editorFontSize': 'Editor-Schriftgröße',
       'settings.scrollback': 'Scrollback-Zeilen',
@@ -545,6 +546,7 @@
       'settings.title': 'Settings',
       'settings.back': 'Back',
       'settings.language': 'Language',
+      'settings.langAuto': 'Automatic (device)',
       'settings.termFontSize': 'Terminal font size',
       'settings.editorFontSize': 'Editor font size',
       'settings.scrollback': 'Scrollback lines',
@@ -668,8 +670,13 @@
     });
   }
 
+  function resolveLang(navLang) {
+    if (typeof navLang !== 'string') return 'en';
+    return navLang.trim().toLowerCase().startsWith('de') ? 'de' : 'en';
+  }
+
   function t(lang, key, vars) {
-    const table = STRINGS[lang] || STRINGS.de;
+    const table = STRINGS[lang] || STRINGS.en;
     if (!Object.prototype.hasOwnProperty.call(table, key)) return key;
     return interpolate(table[key], vars);
   }
@@ -1016,6 +1023,7 @@
     findNext,
     editorStats,
     bufferLinesToText,
+    resolveLang,
     t,
     friendlyError,
     STRINGS,

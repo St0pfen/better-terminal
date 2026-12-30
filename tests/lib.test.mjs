@@ -181,7 +181,7 @@ test('t looks up strings, interpolates placeholders and falls back to the key', 
   assert.equal(BTLib.t('de', 'sftp.deleteMsg', { name: 'foo.txt' }), '„foo.txt“ löschen? Dies kann nicht rückgängig gemacht werden.');
   assert.equal(BTLib.t('en', 'sftp.deleteMsg', { name: 'foo.txt' }), 'Delete "foo.txt"? This cannot be undone.');
   assert.match(BTLib.t('en', 'hostkey.msg', { host: 'h', port: 2222, algorithm: 'ssh-ed25519', fingerprint: 'SHA256:abc' }), /h:2222/);
-  assert.equal(BTLib.t('fr', 'profiles.title'), 'Profile', 'unknown language falls back to German');
+  assert.equal(BTLib.t('fr', 'profiles.title'), 'Profiles', 'unknown language falls back to English');
   assert.equal(BTLib.t('de', 'editor.stats', { lines: 3, chars: 42 }), '3 Zeilen · 42 Zeichen');
   assert.equal(BTLib.t('en', 'editor.stats', { lines: 1, chars: 5 }), '1 lines · 5 chars');
 });
@@ -336,4 +336,21 @@ test('keybarToggle flips persisted open state', () => {
   assert.equal(BTLib.keybarToggle(null), '1');
   assert.equal(BTLib.keybarToggle(undefined), '1');
   assert.equal(BTLib.keybarToggle(''), '1');
+});
+
+test('resolveLang follows German device tags and falls back to English', () => {
+  assert.equal(BTLib.resolveLang('de'), 'de');
+  assert.equal(BTLib.resolveLang('de-AT'), 'de');
+  assert.equal(BTLib.resolveLang('DE'), 'de');
+  assert.equal(BTLib.resolveLang('en-US'), 'en');
+  assert.equal(BTLib.resolveLang('fr'), 'en');
+  assert.equal(BTLib.resolveLang(''), 'en');
+  assert.equal(BTLib.resolveLang(null), 'en');
+  assert.equal(BTLib.resolveLang(undefined), 'en');
+});
+
+test('t falls back to English for unknown languages and langAuto exists', () => {
+  assert.equal(BTLib.t('xx', 'copy.title'), 'Copy text');
+  assert.equal(BTLib.t('de', 'settings.langAuto'), 'Automatisch (Gerät)');
+  assert.equal(BTLib.t('en', 'settings.langAuto'), 'Automatic (device)');
 });

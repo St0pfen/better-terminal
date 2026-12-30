@@ -20,7 +20,7 @@
   // ---------- Settings (localStorage bt_settings) ----------
 
   const DEFAULT_SETTINGS = {
-    lang: 'de',
+    lang: '',
     termFontSize: 14,
     editorFontSize: 15,
     scrollback: 2000,
@@ -37,7 +37,7 @@
 
   function sanitizeSettings(raw) {
     const out = Object.assign({}, DEFAULT_SETTINGS, raw || {});
-    out.lang = out.lang === 'en' ? 'en' : 'de';
+    out.lang = out.lang === 'de' || out.lang === 'en' ? out.lang : '';
     out.theme = out.theme === 'light' ? 'light' : 'dark';
     out.termFontSize = clampInt(out.termFontSize, 12, 24, DEFAULT_SETTINGS.termFontSize);
     out.editorFontSize = clampInt(out.editorFontSize, 13, 22, DEFAULT_SETTINGS.editorFontSize);
@@ -68,8 +68,18 @@
     }
   }
 
+  function deviceLang() {
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    const tag = nav ? ((nav.languages && nav.languages[0]) || nav.language) : '';
+    return L.resolveLang(tag);
+  }
+
+  function effectiveLang() {
+    return settings.lang || deviceLang();
+  }
+
   function t(key, vars) {
-    return L.t(settings.lang, key, vars);
+    return L.t(effectiveLang(), key, vars);
   }
 
   function termTheme() {
@@ -253,7 +263,7 @@
 
   function applySettings() {
     const root = document.documentElement;
-    root.lang = settings.lang;
+    root.lang = effectiveLang();
     root.dataset.theme = settings.theme;
     root.style.setProperty('--editor-font', settings.editorFontSize + 'px');
     root.style.setProperty('--editor-line', Math.round(settings.editorFontSize * 1.5) + 'px');
@@ -532,7 +542,8 @@
 
   function readSettingsForm() {
     const prevLang = settings.lang;
-    settings.lang = byId('set-lang').value === 'en' ? 'en' : 'de';
+    settings.lang = byId('set-lang').value;
+    if (settings.lang !== 'de' && settings.lang !== 'en') settings.lang = '';
     settings.termFontSize = clampInt(byId('set-term-font').value, 12, 24, settings.termFontSize);
     settings.editorFontSize = clampInt(byId('set-editor-font').value, 13, 22, settings.editorFontSize);
     settings.scrollback = clampInt(byId('set-scrollback').value, 500, 10000, settings.scrollback);
@@ -549,6 +560,9 @@
 
   ['set-lang', 'set-term-font', 'set-editor-font', 'set-scrollback', 'set-tab-size', 'set-theme', 'set-term'].forEach((id) => {
     byId(id).addEventListener('change', readSettingsForm);
+  });
+  window.addEventListener('languagechange', () => {
+    if (!settings.lang) applyTranslations();
   });
   byId('btn-settings-back').addEventListener('click', () => {
     const prev = settingsReturn;
@@ -1075,7 +1089,7 @@
       session.banner = true;
       session.bannerKey = 'terminal.connectFailed';
       updateTerminalChrome();
-      const msg = L.friendlyError(errMsg(err), settings.lang);
+      const msg = L.friendlyError(errMsg(err), effectiveLang());
       session.term.write('\r\n\x1b[31m' + msg + '\x1b[0m\r\n');
       toast(msg, 'error');
       return;
