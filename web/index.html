@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Better Terminal</title>
+  <link rel="stylesheet" href="vendor/xterm.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Profiles -->
+  <section id="view-profiles" class="view">
+    <header class="topbar">
+      <h1>Profiles</h1>
+      <button id="btn-add-profile" class="btn primary">Add</button>
+    </header>
+    <main class="content">
+      <div id="profile-list" class="profile-list"></div>
+      <div id="profile-empty" class="empty hidden">No profiles yet. Tap Add to create your first SSH connection.</div>
+    </main>
+  </section>
+
+  <!-- Profile form -->
+  <section id="view-profile-form" class="view hidden">
+    <header class="topbar">
+      <button id="btn-profile-cancel" class="btn ghost">Cancel</button>
+      <h1 id="profile-form-title">New profile</h1>
+      <button id="btn-profile-save" class="btn primary">Save</button>
+    </header>
+    <main class="content form">
+      <label>Name
+        <input id="f-name" type="text" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Host
+        <input id="f-host" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com">
+      </label>
+      <div class="row">
+        <label>Port
+          <input id="f-port" type="number" min="1" max="65535" inputmode="numeric" value="22">
+        </label>
+        <label>Username
+          <input id="f-username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+      </div>
+      <label>Auth
+        <select id="f-auth">
+          <option value="password">Password</option>
+          <option value="key">Private key</option>
+        </select>
+      </label>
+      <label id="f-password-wrap">Password
+        <input id="f-password" type="password" autocomplete="off">
+      </label>
+      <label id="f-key-wrap" class="hidden">Private key (PEM / OpenSSH)
+        <textarea id="f-key" rows="5" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+        <span id="f-key-hint" class="hint hidden">Leave empty to keep the stored key.</span>
+      </label>
+      <button id="btn-forget-host" class="btn danger ghost full hidden">Forget host key</button>
+      <button id="btn-profile-delete" class="btn danger full hidden">Delete profile</button>
+    </main>
+  </section>
+
+  <!-- Terminal -->
+  <section id="view-terminal" class="view hidden">
+    <header class="topbar">
+      <button id="btn-term-back" class="btn ghost">Back</button>
+      <h1 id="term-title">Terminal</h1>
+      <span id="term-status" class="status">connecting</span>
+      <button id="btn-open-sftp" class="btn primary">SFTP</button>
+    </header>
+    <div class="term-wrap">
+      <div id="term-container" class="term-container"></div>
+    </div>
+    <div id="keybar" class="keybar">
+      <div class="keyrow">
+        <button class="key" data-key="esc">Esc</button>
+        <button class="key toggle" id="key-ctrl" data-toggle="ctrl">Ctrl</button>
+        <button class="key toggle" id="key-alt" data-toggle="alt">Alt</button>
+        <button class="key" data-key="tab">Tab</button>
+        <button class="key" data-key="left">←</button>
+        <button class="key" data-key="down">↓</button>
+        <button class="key" data-key="up">↑</button>
+        <button class="key" data-key="right">→</button>
+        <button class="key" data-key="home">Home</button>
+        <button class="key" data-key="end">End</button>
+        <button class="key" data-key="pgup">PgUp</button>
+        <button class="key" data-key="pgdn">PgDn</button>
+        <button class="key" data-key="^C">^C</button>
+        <button class="key" data-key="^D">^D</button>
+        <button class="key" data-key="^Z">^Z</button>
+        <button class="key" data-key="^L">^L</button>
+        <button class="key" data-soft="/">/</button>
+        <button class="key" data-soft="-">-</button>
+        <button class="key" data-soft="|">|</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SFTP -->
+  <section id="view-sftp" class="view hidden">
+    <header class="topbar">
+      <button id="btn-sftp-back" class="btn ghost">Back</button>
+      <h1>SFTP</h1>
+      <button id="btn-sftp-refresh" class="btn ghost">Refresh</button>
+    </header>
+    <div class="sftp-pathbar">
+      <button id="btn-sftp-up" class="btn ghost">Up</button>
+      <span id="sftp-path" class="path">/</span>
+    </div>
+    <main class="content">
+      <div class="sftp-actions">
+        <button id="btn-sftp-newfile" class="btn">New file</button>
+        <button id="btn-sftp-newdir" class="btn">New folder</button>
+      </div>
+      <div id="sftp-list" class="sftp-list"></div>
+      <div id="sftp-empty" class="empty hidden">This folder is empty.</div>
+    </main>
+  </section>
+
+  <!-- Editor -->
+  <section id="view-editor" class="view hidden">
+    <header class="topbar">
+      <button id="btn-editor-back" class="btn ghost">Back</button>
+      <h1><span id="editor-name">file</span><span id="editor-dirty" class="dirty hidden">●</span></h1>
+      <button id="btn-editor-undo" class="btn ghost">Undo</button>
+      <button id="btn-editor-redo" class="btn ghost">Redo</button>
+      <button id="btn-editor-search" class="btn ghost">Search</button>
+      <button id="btn-editor-save" class="btn primary">Save</button>
+    </header>
+    <div id="editor-search" class="searchbar hidden">
+      <input id="editor-query" type="text" placeholder="Search" spellcheck="false" autocomplete="off">
+      <button id="btn-find-prev" class="btn">Prev</button>
+      <button id="btn-find-next" class="btn">Next</button>
+      <button id="btn-search-close" class="btn ghost">×</button>
+    </div>
+    <div class="editor-wrap">
+      <pre id="editor-gutter" class="editor-gutter" aria-hidden="true"></pre>
+      <textarea id="editor-text" class="editor-text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="soft"></textarea>
+    </div>
+    <div class="editor-meta"><span id="editor-stats"></span></div>
+    <div id="editor-keybar" class="keybar">
+      <div class="keyrow">
+        <button class="key" data-edit="tab">Tab</button>
+        <button class="key" data-pair="{}" data-open="{" data-close="}">{}</button>
+        <button class="key" data-pair="[]" data-open="[" data-close="]">[]</button>
+        <button class="key" data-pair="()" data-open="(" data-close=")">()</button>
+        <button class="key" data-pair="&lt;&gt;" data-open="&lt;" data-close="&gt;">&lt;&gt;</button>
+        <button class="key" data-pair="&quot;&quot;" data-open="&quot;" data-close="&quot;">&quot;</button>
+        <button class="key" data-pair="''" data-open="'" data-close="'">'</button>
+        <button class="key" data-char=";">;</button>
+        <button class="key" data-char="/">/</button>
+        <button class="key" data-char="|">|</button>
+        <button class="key" data-char="-">-</button>
+        <button class="key" data-char="_">_</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <p id="modal-msg" class="hidden"></p>
+      <input id="modal-input" class="hidden" type="text" spellcheck="false" autocomplete="off" autocapitalize="none">
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn ghost">Cancel</button>
+        <button id="modal-ok" class="btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/xterm-fit.js"></script>
+  <script src="lib.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
