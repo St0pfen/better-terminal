@@ -310,6 +310,24 @@
     if (currentView === 'terminal') fitTerminal();
   });
 
+  // The Android soft keyboard overlays the WebView (edge-to-edge), so the visual
+  // viewport shrinks while the layout viewport does not. Pin the active view to
+  // the visual viewport so the key bar stays above the keyboard.
+  function syncViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement.style;
+    root.setProperty('--app-h', Math.round(vv.height) + 'px');
+    root.setProperty('--app-top', Math.round(vv.offsetTop) + 'px');
+    if (currentView === 'terminal') fitTerminal();
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+    syncViewport();
+  }
+
   function sendInput(data) {
     if (!data) return;
     if (!sessionId) return;
