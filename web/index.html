@@ -54,7 +54,7 @@
         <input id="f-password" type="password" autocomplete="off">
       </label>
       <label id="f-key-wrap" class="hidden">Private key (PEM / OpenSSH)
-        <textarea id="f-key" rows="5" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+        <textarea id="f-key" rows="5" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off"></textarea>
         <span id="f-key-hint" class="hint hidden">Leave empty to keep the stored key.</span>
       </label>
       <button id="btn-forget-host" class="btn danger ghost full hidden">Forget host key</button>
@@ -121,12 +121,12 @@
 
   <!-- Editor -->
   <section id="view-editor" class="view hidden">
-    <header class="topbar">
-      <button id="btn-editor-back" class="btn ghost">Back</button>
+    <header class="topbar editor-bar">
+      <button id="btn-editor-back" class="btn ghost icon-btn" aria-label="Back">‹</button>
       <h1><span id="editor-name">file</span><span id="editor-dirty" class="dirty hidden">●</span></h1>
-      <button id="btn-editor-undo" class="btn ghost">Undo</button>
-      <button id="btn-editor-redo" class="btn ghost">Redo</button>
-      <button id="btn-editor-search" class="btn ghost">Search</button>
+      <button id="btn-editor-undo" class="btn ghost icon-btn" aria-label="Undo">↶</button>
+      <button id="btn-editor-redo" class="btn ghost icon-btn" aria-label="Redo">↷</button>
+      <button id="btn-editor-search" class="btn ghost icon-btn" aria-label="Search">⌕</button>
       <button id="btn-editor-save" class="btn primary">Save</button>
     </header>
     <div id="editor-search" class="searchbar hidden">
@@ -137,7 +137,7 @@
     </div>
     <div class="editor-wrap">
       <pre id="editor-gutter" class="editor-gutter" aria-hidden="true"></pre>
-      <textarea id="editor-text" class="editor-text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="soft"></textarea>
+      <textarea id="editor-text" class="editor-text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft"></textarea>
     </div>
     <div class="editor-meta"><span id="editor-stats"></span></div>
     <div id="editor-keybar" class="keybar">

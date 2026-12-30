@@ -287,6 +287,14 @@
     fitAddon = new window.FitAddon.FitAddon();
     term.loadAddon(fitAddon);
     term.open(byId('term-container'));
+    // SwiftKey/Gboard on Android autocorrect and auto-capitalize inside the
+    // xterm textarea unless the IME runs in a no-suggestions mode; inputmode=email
+    // is the WebView-safe way to get that (verified on device).
+    if (term.textarea) {
+      term.textarea.setAttribute('inputmode', 'email');
+      term.textarea.setAttribute('autocorrect', 'off');
+      term.textarea.setAttribute('autocapitalize', 'off');
+    }
     term.onData(handleTermData);
     term.onResize(({ cols, rows }) => {
       if (sessionId) {
