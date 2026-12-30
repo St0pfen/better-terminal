@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-12-30
+
+Added
+- Touch copy for the terminal: long-press on the terminal (or tap Copy in the
+  toolbar when nothing is selected) opens a "Text kopieren" sheet with the full
+  terminal buffer in a readonly textarea. Android's native long-press selection
+  (handles + system Copy menu) works there; buttons: Kopieren (selection or
+  all), Alles kopieren, Schließen.
+- `BTLib.bufferLinesToText` helper (trim line ends, drop trailing empty lines).
+
 ## 0.4.0 — 2026-12-30
 
 Changed
