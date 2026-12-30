@@ -23,6 +23,7 @@
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --glass: rgba(23, 27, 33, 0.72);
+  --glass-term: rgba(23, 27, 33, 0.62);
   --glass-strong: rgba(23, 27, 33, 0.80);
   --glass-2: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.14);
@@ -54,6 +55,7 @@
   --tok-num: #0550ae;
   --tok-op: #8250df;
   --glass: rgba(255, 255, 255, 0.76);
+  --glass-term: rgba(255, 255, 255, 0.64);
   --glass-strong: rgba(255, 255, 255, 0.88);
   --glass-2: rgba(0, 0, 0, 0.045);
   --glass-border: rgba(0, 0, 0, 0.07);
@@ -498,7 +500,7 @@ button, input, select, textarea {
   flex: 1;
   min-height: 0;
   position: relative;
-  background: var(--glass);
+  background: var(--glass-term);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   touch-action: pan-y;
@@ -1138,6 +1140,7 @@ button, input, select, textarea {
   :root,
   [data-theme="light"] {
     --glass: var(--surface);
+    --glass-term: var(--surface);
     --glass-strong: var(--surface);
     --glass-2: var(--surface-2);
     --glass-border: var(--border);
@@ -1165,6 +1168,7 @@ button, input, select, textarea {
   :root,
   [data-theme="light"] {
     --glass: var(--surface);
+    --glass-term: var(--surface);
     --glass-strong: var(--surface);
     --glass-2: var(--surface-2);
     --glass-border: var(--border);
