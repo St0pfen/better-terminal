@@ -118,6 +118,10 @@ button, input, select, textarea {
   gap: 8px;
   padding: 8px 10px;
   padding-top: calc(8px + env(safe-area-inset-top));
+  /* backdrop-filter creates a stacking context: keep the header (and its
+     dropdown menus) above the terminal/editor panes painted after it. */
+  position: relative;
+  z-index: 20;
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
