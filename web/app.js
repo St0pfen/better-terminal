@@ -261,6 +261,7 @@
   let fitAddon = null;
   let sessionId = null;
   let currentProfile = null;
+  let connectSeq = 0;
   const armed = { ctrl: false, alt: false };
 
   function setStatus(status, isError) {
@@ -331,7 +332,10 @@
     sendInput(out);
   }
 
-  function onSshEvent(ev) {
+  function onSshEvent(ev, seq) {
+    // Events from a superseded channel (Back while connecting, reconnect) must
+    // not touch the status/session of the current one.
+    if (seq !== connectSeq) return;
     const e = ev && !ev.type && ev.payload ? ev.payload : ev;
     if (!e || !e.type) return;
     if (e.type === 'data') {
@@ -353,6 +357,7 @@
     ensureTerminal();
     clearArmed();
     sessionId = null;
+    const seq = ++connectSeq;
     currentProfile = profile;
     byId('term-title').textContent = profile.name || profile.host || 'Terminal';
     setStatus('connecting');
@@ -369,7 +374,7 @@
       return;
     }
     const channel = new c.Channel();
-    channel.onmessage = onSshEvent;
+    channel.onmessage = (ev) => onSshEvent(ev, seq);
     invoke('ssh_connect', {
       id: profile.id,
       cols: term.cols,
@@ -377,6 +382,10 @@
       onEvent: channel,
     })
       .then((info) => {
+        if (seq !== connectSeq) {
+          invoke('ssh_disconnect', { sessionId: info.session_id }).catch(() => {});
+          return;
+        }
         sessionId = info.session_id;
         setStatus('connected');
         if (info.host_key_new) {
@@ -385,6 +394,7 @@
         fitTerminal();
       })
       .catch((err) => {
+        if (seq !== connectSeq) return;
         setStatus('disconnected', true);
         toast(escapeIfNeeded(err), 'error');
       });
@@ -393,6 +403,7 @@
   async function terminalBack() {
     const sid = sessionId;
     sessionId = null;
+    connectSeq++;
     clearArmed();
     if (sid) {
       try {

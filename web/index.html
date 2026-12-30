@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Better Terminal</title>
   <link rel="stylesheet" href="vendor/xterm.css">
   <link rel="stylesheet" href="style.css">
@@ -34,14 +34,14 @@
         <input id="f-name" type="text" autocomplete="off" spellcheck="false">
       </label>
       <label>Host
-        <input id="f-host" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com">
+        <input id="f-host" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com">
       </label>
       <div class="row">
         <label>Port
           <input id="f-port" type="number" min="1" max="65535" inputmode="numeric" value="22">
         </label>
         <label>Username
-          <input id="f-username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <input id="f-username" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         </label>
       </div>
       <label>Auth
@@ -163,7 +163,7 @@
     <div class="modal-card">
       <h2 id="modal-title"></h2>
       <p id="modal-msg" class="hidden"></p>
-      <input id="modal-input" class="hidden" type="text" spellcheck="false" autocomplete="off" autocapitalize="none">
+      <input id="modal-input" class="hidden" type="text" inputmode="email" spellcheck="false" autocomplete="off" autocapitalize="none">
       <div class="modal-actions">
         <button id="modal-cancel" class="btn ghost">Cancel</button>
         <button id="modal-ok" class="btn primary">OK</button>
