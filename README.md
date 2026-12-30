@@ -11,7 +11,13 @@ Inspiration: Termius (feature shape, not code).
     <td><img src="docs/screenshots/profiles.png" width="230" alt="Profiles"></td>
     <td><img src="docs/screenshots/terminal.png" width="230" alt="Terminal + virtual keys"></td>
     <td><img src="docs/screenshots/sftp.png" width="230" alt="SFTP browser"></td>
-    <td><img src="docs/screenshots/editor.png" width="230" alt="Editor"></td>
+    <td><img src="docs/screenshots/editor.png" width="230" alt="Editor with syntax highlighting"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/settings.png" width="230" alt="Settings"></td>
+    <td><img src="docs/screenshots/snippets.png" width="230" alt="Snippets and command history"></td>
+    <td><img src="docs/screenshots/terminal-keyboard.png" width="230" alt="Terminal with key bar and keyboard"></td>
+    <td></td>
   </tr>
 </table>
 

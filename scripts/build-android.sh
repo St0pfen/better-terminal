@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Build, align, sign and verify the arm64-v8a release APK with the Android
-# debug keystore (sideload/testing only, NOT for the Play Store).
+# Build the arm64-v8a APK. With keystore.properties (release keystore) Gradle
+# signs it directly (dist/better-terminal-<ver>-arm64.apk); without it the
+# unsigned APK is aligned and signed with the Android debug keystore
+# (dist/better-terminal-<ver>-arm64-debugsigned.apk, sideload/testing only).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +16,11 @@ VERSION="$(sed -n 's/.*"version" *: *"\(.*\)".*/\1/p' "$ROOT/src-tauri/tauri.con
 BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
 KEYSTORE="${DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
 OUT_DIR="$ROOT/dist"
-OUT_APK="$OUT_DIR/better-terminal-${VERSION}-arm64-debugsigned.apk"
+if [ -f "$ROOT/keystore.properties" ]; then
+  OUT_APK="$OUT_DIR/better-terminal-${VERSION}-arm64.apk"
+else
+  OUT_APK="$OUT_DIR/better-terminal-${VERSION}-arm64-debugsigned.apk"
+fi
 
 if [ ! -f "$KEYSTORE" ]; then
   mkdir -p "$(dirname "$KEYSTORE")"
@@ -26,24 +32,29 @@ fi
 cd "$ROOT"
 cargo tauri android build --apk --target aarch64
 
-UNSIGNED="$(find "$ROOT/src-tauri/gen/android/app/build/outputs/apk" \
-  -name '*-unsigned.apk' -print | sort | tail -n 1)"
-if [ -z "$UNSIGNED" ]; then
-  echo "error: no unsigned APK found under src-tauri/gen/android/app/build/outputs/apk" >&2
+LATEST="$(find "$ROOT/src-tauri/gen/android/app/build/outputs/apk" \
+  -name '*.apk' -print | sort | tail -n 1)"
+if [ -z "$LATEST" ]; then
+  echo "error: no APK found under src-tauri/gen/android/app/build/outputs/apk" >&2
   exit 1
 fi
 
 mkdir -p "$OUT_DIR"
-ALIGNED="$OUT_DIR/better-terminal-${VERSION}-arm64-aligned.apk"
-rm -f "$ALIGNED" "$OUT_APK"
+rm -f "$OUT_APK" "$OUT_DIR/better-terminal-${VERSION}-arm64-aligned.apk"
 
-"$BUILD_TOOLS/zipalign" -p 4 "$UNSIGNED" "$ALIGNED"
-
-"$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey \
-  --ks-pass pass:android --key-pass pass:android \
-  --out "$OUT_APK" "$ALIGNED"
-rm -f "$ALIGNED"
+if [ -f "$ROOT/keystore.properties" ]; then
+  # Release keystore configured: Gradle already signed the APK.
+  cp "$LATEST" "$OUT_APK"
+else
+  ALIGNED="$OUT_DIR/better-terminal-${VERSION}-arm64-aligned.apk"
+  "$BUILD_TOOLS/zipalign" -p 4 "$LATEST" "$ALIGNED"
+  "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey \
+    --ks-pass pass:android --key-pass pass:android \
+    --out "$OUT_APK" "$ALIGNED"
+  rm -f "$ALIGNED"
+fi
 
 "$BUILD_TOOLS/apksigner" verify --verbose "$OUT_APK"
 
 echo "Signed APK: $OUT_APK"
+
