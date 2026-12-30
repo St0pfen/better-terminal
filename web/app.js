@@ -1260,6 +1260,17 @@
 
   const copySheet = byId('copy-sheet');
   const copyText = byId('copy-text');
+  let sheetSel = { start: 0, end: 0 };
+  let sheetSelTimer = null;
+
+  function captureSheetSel() {
+    if (copySheet.classList.contains('hidden')) return;
+    const start = copyText.selectionStart;
+    const end = copyText.selectionEnd;
+    if (typeof start === 'number' && typeof end === 'number' && start !== end) {
+      sheetSel = { start, end };
+    }
+  }
 
   function terminalBufferText(session) {
     const buf = session && session.term && session.term.buffer && session.term.buffer.active;
@@ -1284,12 +1295,20 @@
       document.activeElement.blur();
     }
     copyText.value = text;
+    sheetSel = { start: 0, end: 0 };
     copySheet.classList.remove('hidden');
     copyText.scrollTop = copyText.scrollHeight;
+    if (sheetSelTimer) clearInterval(sheetSelTimer);
+    sheetSelTimer = setInterval(captureSheetSel, 200);
   }
 
   function closeCopySheet() {
     copySheet.classList.add('hidden');
+    if (sheetSelTimer) {
+      clearInterval(sheetSelTimer);
+      sheetSelTimer = null;
+    }
+    sheetSel = { start: 0, end: 0 };
   }
 
   async function copyFromSheet(text) {
@@ -1302,12 +1321,23 @@
     }
   }
 
+  copyText.addEventListener('select', captureSheetSel);
+  copyText.addEventListener('touchend', captureSheetSel);
+  copyText.addEventListener('mouseup', captureSheetSel);
   byId('copy-selected').addEventListener('click', () => {
     const value = copyText.value;
     const start = copyText.selectionStart;
     const end = copyText.selectionEnd;
-    const text = start !== end && start != null && end != null ? value.slice(start, end) : value;
-    if (!text) return;
+    let text = '';
+    if (typeof start === 'number' && typeof end === 'number' && start !== end) {
+      text = value.slice(start, end);
+    } else if (sheetSel.start !== sheetSel.end) {
+      text = value.slice(sheetSel.start, sheetSel.end);
+    }
+    if (!text) {
+      toast(t('terminal.nothingSelected'));
+      return;
+    }
     copyFromSheet(text);
   });
   byId('copy-all').addEventListener('click', () => {
