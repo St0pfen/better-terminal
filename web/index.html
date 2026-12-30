@@ -166,8 +166,12 @@
       <button id="btn-banner-close" class="btn ghost small" data-i18n="terminal.close">Schließen</button>
     </div>
     <div id="term-host" class="term-host"></div>
-    <div id="keybar" class="keybar">
-      <div class="keyrow">
+    <div id="keybar" class="keybar collapsed">
+      <button id="keybar-toggle" class="keybar-toggle" aria-expanded="false" aria-controls="keyrow">
+        <span class="keybar-chevron" aria-hidden="true">▾</span>
+        <span class="keybar-title" data-i18n="terminal.extraKeys">Sondertasten</span>
+      </button>
+      <div class="keyrow" id="keyrow">
         <button class="key" data-key="esc">Esc</button>
         <button class="key toggle" id="key-ctrl" data-toggle="ctrl">Ctrl</button>
         <button class="key toggle" id="key-alt" data-toggle="alt">Alt</button>
@@ -176,29 +180,6 @@
         <button class="key" data-key="down">↓</button>
         <button class="key" data-key="up">↑</button>
         <button class="key" data-key="right">→</button>
-        <button class="key" data-key="home">Home</button>
-        <button class="key" data-key="end">End</button>
-        <button class="key" data-key="pgup">PgUp</button>
-        <button class="key" data-key="pgdn">PgDn</button>
-        <button class="key" data-key="^C">^C</button>
-        <button class="key" data-key="^D">^D</button>
-        <button class="key" data-key="^Z">^Z</button>
-        <button class="key" data-key="^L">^L</button>
-        <button class="key" data-soft="/">/</button>
-        <button class="key" data-soft="-">-</button>
-        <button class="key" data-soft="|">|</button>
-      </div>
-      <div class="keyrow keyrow-2">
-        <button class="key" data-soft="~">~</button>
-        <button class="key" data-soft="*">*</button>
-        <button class="key" data-soft=";">;</button>
-        <button class="key" data-soft=":">:</button>
-        <button class="key" data-soft="!">!</button>
-        <button class="key" data-soft="?">?</button>
-        <button class="key" data-soft="=">=</button>
-        <button class="key" data-soft="$">$</button>
-        <button class="key" data-soft="&amp;">&amp;</button>
-        <button class="key" data-soft="&#92;">\</button>
       </div>
     </div>
   </section>

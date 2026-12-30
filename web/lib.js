@@ -24,6 +24,11 @@
     return '\x1b' + ch;
   }
 
+  // Persisted keybar collapse state: '1' = expanded, '0' = collapsed.
+  function keybarToggle(current) {
+    return current === '1' ? '0' : '1';
+  }
+
   function resolveSoftKey(modifiers, ch) {
     const mods = modifiers || {};
     let out = ch;
@@ -262,6 +267,7 @@
       'terminal.statusConnected': 'verbunden',
       'terminal.statusDisconnected': 'getrennt',
       'terminal.kb': 'Tastatur umschalten',
+      'terminal.extraKeys': 'Sondertasten',
       'terminal.copy': 'Kopieren',
       'terminal.paste': 'Einfügen',
       'terminal.sftp': 'SFTP',
@@ -468,6 +474,7 @@
       'terminal.statusConnected': 'connected',
       'terminal.statusDisconnected': 'disconnected',
       'terminal.kb': 'Toggle keyboard',
+      'terminal.extraKeys': 'Extra keys',
       'terminal.copy': 'Copy',
       'terminal.paste': 'Paste',
       'terminal.sftp': 'SFTP',
@@ -964,6 +971,7 @@
   }
 
   const BTLib = {
+    keybarToggle,
     applyCtrl,
     applyAlt,
     resolveSoftKey,

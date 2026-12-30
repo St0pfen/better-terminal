@@ -305,3 +305,16 @@ test('formatMode renders rwx permission strings', () => {
   assert.equal(BTLib.formatMode(0o40755), 'rwxr-xr-x');
   assert.equal(BTLib.formatMode(null), '');
 });
+
+test('terminal.extraKeys exists in both languages', () => {
+  assert.equal(BTLib.t('de', 'terminal.extraKeys'), 'Sondertasten');
+  assert.equal(BTLib.t('en', 'terminal.extraKeys'), 'Extra keys');
+});
+
+test('keybarToggle flips persisted open state', () => {
+  assert.equal(BTLib.keybarToggle('1'), '0');
+  assert.equal(BTLib.keybarToggle('0'), '1');
+  assert.equal(BTLib.keybarToggle(null), '1');
+  assert.equal(BTLib.keybarToggle(undefined), '1');
+  assert.equal(BTLib.keybarToggle(''), '1');
+});

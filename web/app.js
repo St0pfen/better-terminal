@@ -75,14 +75,14 @@
   function termTheme() {
     if (settings.theme === 'light') {
       return {
-        background: '#f6f8fa',
+        background: 'rgba(0, 0, 0, 0)',
         foreground: '#1f2328',
         cursor: '#1a7f37',
         selectionBackground: '#b6d4f2',
       };
     }
     return {
-      background: '#0d1117',
+      background: 'rgba(0, 0, 0, 0)',
       foreground: '#e6edf3',
       cursor: '#3fb950',
       selectionBackground: '#264f78',
@@ -801,8 +801,10 @@
     const container = document.createElement('div');
     container.className = 'term-container';
     host.appendChild(container);
+    applyKeybarState();
     const term = new window.Terminal({
       cursorBlink: true,
+      allowTransparency: true,
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
       fontSize: settings.termFontSize,
       scrollback: settings.scrollback,
@@ -1440,6 +1442,50 @@
 
   window.addEventListener('pointerup', stopRepeat);
   window.addEventListener('pointercancel', stopRepeat);
+
+  const KEYBAR_STORAGE_KEY = 'bt_keybar_open';
+
+  function keybarStoredOpen() {
+    try {
+      return localStorage.getItem(KEYBAR_STORAGE_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyKeybarState(open) {
+    const bar = byId('keybar');
+    const toggle = byId('keybar-toggle');
+    if (!bar || !toggle) return;
+    const isOpen = open === undefined ? keybarStoredOpen() : !!open;
+    bar.classList.toggle('collapsed', !isOpen);
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  const keybarToggleBtn = byId('keybar-toggle');
+  if (keybarToggleBtn) {
+    keybarToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const bar = byId('keybar');
+      if (!bar) return;
+      const isOpen = !bar.classList.contains('collapsed');
+      const next = L.keybarToggle(isOpen ? '1' : '0');
+      try {
+        localStorage.setItem(KEYBAR_STORAGE_KEY, next);
+      } catch (_) {
+        /* storage may be unavailable */
+      }
+      applyKeybarState(next === '1');
+      const session = activeSession;
+      requestAnimationFrame(() => {
+        if (!session) return;
+        fitSession(session);
+        if (session.term) session.term.focus();
+      });
+    });
+  }
+
+  applyKeybarState();
 
   // Pinch zoom on the terminal adjusts the persisted terminal font size.
 
@@ -2195,6 +2241,7 @@
 
   applySettings();
   applyTranslations();
+  applyKeybarState();
   setSyntax(syntaxOn);
   showView('profiles');
   loadProfiles();

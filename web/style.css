@@ -498,7 +498,9 @@ button, input, select, textarea {
   flex: 1;
   min-height: 0;
   position: relative;
-  background: var(--bg);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   touch-action: pan-y;
 }
 
@@ -506,11 +508,11 @@ button, input, select, textarea {
   position: absolute;
   inset: 0;
   padding: 6px;
-  background: var(--bg);
+  background: transparent;
 }
 
 .xterm .xterm-viewport {
-  background: var(--bg) !important;
+  background: transparent !important;
   scrollbar-color: var(--border) transparent;
   scrollbar-width: thin;
 }
@@ -520,7 +522,7 @@ button, input, select, textarea {
 }
 
 .xterm .xterm-viewport::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: transparent;
 }
 
 .xterm .xterm-viewport::-webkit-scrollbar-thumb {
@@ -546,6 +548,35 @@ button, input, select, textarea {
   padding-bottom: env(safe-area-inset-bottom);
   position: relative;
   z-index: 5;
+}
+
+.keybar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.keybar-chevron {
+  transition: transform .15s ease;
+}
+
+.keybar:not(.collapsed) .keybar-chevron {
+  transform: rotate(180deg);
+}
+
+.keybar.collapsed .keyrow {
+  display: none;
 }
 
 .keyrow {
