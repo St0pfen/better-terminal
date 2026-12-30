@@ -282,6 +282,22 @@ test('highlightTokens tokenizes python, json, yaml, ini, md and text', () => {
   assert.deepEqual(BTLib.highlightTokens('x', 'unknown-lang'), [{ t: 'plain', v: 'x' }]);
 });
 
+test('friendlyError maps backend errors to localized messages', () => {
+  assert.equal(BTLib.friendlyError('connect timed out after 12s: h:22', 'de'), 'Zeitüberschreitung – Host nicht erreichbar');
+  assert.equal(BTLib.friendlyError('connect timed out after 12s: h:22', 'en'), 'Timed out – host not reachable');
+  assert.equal(BTLib.friendlyError('timeout', 'de'), 'Zeitüberschreitung – Host nicht erreichbar');
+  assert.equal(BTLib.friendlyError('authentication failed', 'de'), 'Anmeldung fehlgeschlagen');
+  assert.equal(BTLib.friendlyError('authentication failed', 'en'), 'Authentication failed');
+  assert.equal(BTLib.friendlyError('Connection refused (os error 111)', 'de'), 'Verbindung abgelehnt');
+  assert.equal(BTLib.friendlyError('Connection refused (os error 111)', 'en'), 'Connection refused');
+  assert.equal(BTLib.friendlyError('failed to lookup address information', 'de'), 'Host nicht gefunden');
+  assert.equal(BTLib.friendlyError('failed to lookup address information', 'en'), 'Host not found');
+  assert.equal(BTLib.friendlyError('could not resolve host', 'de'), 'Host nicht gefunden');
+  assert.equal(BTLib.friendlyError('dns error', 'en'), 'Host not found');
+  assert.equal(BTLib.friendlyError('something unexpected', 'de'), 'something unexpected');
+  assert.equal(BTLib.friendlyError('something unexpected', 'en'), 'something unexpected');
+});
+
 test('formatMode renders rwx permission strings', () => {
   assert.equal(BTLib.formatMode(0o755), 'rwxr-xr-x');
   assert.equal(BTLib.formatMode(0o644), 'rw-r--r--');

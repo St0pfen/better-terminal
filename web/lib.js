@@ -290,6 +290,12 @@
       'terminal.menuSettings': 'Einstellungen',
       'terminal.fontSize': 'Schriftgröße: {size}',
       'terminal.tauriUnavailable': 'Tauri-Laufzeit nicht verfügbar',
+      'terminal.connecting': 'Verbinde mit {host} …',
+      'terminal.connectFailed': 'Verbindung fehlgeschlagen',
+      'terminal.errTimeout': 'Zeitüberschreitung – Host nicht erreichbar',
+      'terminal.errAuth': 'Anmeldung fehlgeschlagen',
+      'terminal.errRefused': 'Verbindung abgelehnt',
+      'terminal.errHost': 'Host nicht gefunden',
 
       'hostkey.title': 'Unbekannter Host-Schlüssel',
       'hostkey.msg': 'Der Host {host}:{port} hat einen unbekannten Host-Schlüssel vorgelegt.\nAlgorithmus: {algorithm}\nFingerabdruck: {fingerprint}\n\nVertrauen?',
@@ -490,6 +496,12 @@
       'terminal.menuSettings': 'Settings',
       'terminal.fontSize': 'Font size: {size}',
       'terminal.tauriUnavailable': 'Tauri runtime unavailable',
+      'terminal.connecting': 'Connecting to {host} …',
+      'terminal.connectFailed': 'Connection failed',
+      'terminal.errTimeout': 'Timed out – host not reachable',
+      'terminal.errAuth': 'Authentication failed',
+      'terminal.errRefused': 'Connection refused',
+      'terminal.errHost': 'Host not found',
 
       'hostkey.title': 'Unknown host key',
       'hostkey.msg': 'The host {host}:{port} presented an unknown host key.\nAlgorithm: {algorithm}\nFingerprint: {fingerprint}\n\nTrust it?',
@@ -627,6 +639,15 @@
     const table = STRINGS[lang] || STRINGS.de;
     if (!Object.prototype.hasOwnProperty.call(table, key)) return key;
     return interpolate(table[key], vars);
+  }
+
+  function friendlyError(message, lang) {
+    const raw = String(message == null ? '' : message);
+    if (/timed out|timeout/i.test(raw)) return t(lang, 'terminal.errTimeout');
+    if (/authentication failed/i.test(raw)) return t(lang, 'terminal.errAuth');
+    if (/refused/i.test(raw)) return t(lang, 'terminal.errRefused');
+    if (/lookup|resolve|dns/i.test(raw)) return t(lang, 'terminal.errHost');
+    return raw;
   }
 
   // ---------- Syntax highlighting ----------
@@ -961,6 +982,7 @@
     findNext,
     editorStats,
     t,
+    friendlyError,
     STRINGS,
     escapeHtml,
     langFromPath,

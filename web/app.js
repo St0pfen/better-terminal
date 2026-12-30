@@ -830,6 +830,8 @@
       status: 'connecting',
       connecting: false,
       banner: false,
+      bannerKey: 'terminal.connectionLost',
+      connectLineShown: false,
       reconnectPending: false,
       armed: { ctrl: false, alt: false },
       stats: null,
@@ -881,6 +883,12 @@
       (s.status === 'connected' ? ' connected' : '') +
       (s.status === 'disconnected' ? ' error' : '');
     banner.classList.toggle('hidden', !(s.banner && s.status === 'disconnected'));
+    const bannerText = banner.querySelector('.banner-text');
+    if (bannerText) {
+      const bannerKey = s.bannerKey || 'terminal.connectionLost';
+      bannerText.textContent = t(bannerKey);
+      bannerText.setAttribute('data-i18n', bannerKey);
+    }
   }
 
   function updateArmedButtons(session) {
@@ -1001,6 +1009,14 @@
     session.channel = null;
     updateTerminalChrome();
 
+    if (!session.connectLineShown) {
+      session.connectLineShown = true;
+      const target = session.profile.host + ':' + session.profile.port;
+      session.term.write(
+        '\r\n\x1b[2m' + t('terminal.connecting', { host: target }) + '\x1b[0m\r\n'
+      );
+    }
+
     const c = core();
     if (!c || typeof c.Channel !== 'function') {
       session.connecting = false;
@@ -1034,8 +1050,11 @@
       session.connecting = false;
       session.status = 'disconnected';
       session.banner = true;
+      session.bannerKey = 'terminal.connectFailed';
       updateTerminalChrome();
-      toast(errMsg(err), 'error');
+      const msg = L.friendlyError(errMsg(err), settings.lang);
+      session.term.write('\r\n\x1b[31m' + msg + '\x1b[0m\r\n');
+      toast(msg, 'error');
       return;
     }
 
@@ -1074,6 +1093,8 @@
       session.id = outcome.session_id;
       session.status = 'connected';
       session.banner = false;
+      session.bannerKey = 'terminal.connectionLost';
+      session.connectLineShown = false;
       updateTerminalChrome();
       if (outcome.host_key_new) {
         toast(t('terminal.hostKeyPinned', { fp: outcome.host_key_fingerprint }));

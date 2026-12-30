@@ -238,11 +238,23 @@ pub enum ConnectResult {
     },
 }
 
+pub const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(12);
+
 pub async fn connect(
     params: ConnectParams,
     cols: u16,
     rows: u16,
     on_event: EventFn,
+) -> Result<ConnectResult, String> {
+    connect_with_timeout(params, cols, rows, on_event, CONNECT_TIMEOUT).await
+}
+
+pub async fn connect_with_timeout(
+    params: ConnectParams,
+    cols: u16,
+    rows: u16,
+    on_event: EventFn,
+    timeout: std::time::Duration,
 ) -> Result<ConnectResult, String> {
     let result = Arc::new(Mutex::new(None));
     let host_trimmed = params.host.trim().to_string();
@@ -254,19 +266,32 @@ pub async fn connect(
         result: result.clone(),
     };
     let config = Arc::new(russh::client::Config::default());
-    let mut handle = match russh::client::connect(
-        config,
-        (params.host.as_str(), params.port),
-        handler,
+    let host = params.host.clone();
+    let port = params.port;
+    let mut handle = match tokio::time::timeout(
+        timeout,
+        russh::client::connect(config, (host.as_str(), port), handler),
     )
     .await
     {
-        Ok(handle) => handle,
-        Err(e) => {
+        Ok(Ok(handle)) => handle,
+        Ok(Err(e)) => {
             let stored = result.lock().unwrap().take();
             return Err(match stored {
                 Some(Err(msg)) => msg,
                 _ => e.0,
+            });
+        }
+        Err(_) => {
+            let stored = result.lock().unwrap().take();
+            return Err(match stored {
+                Some(Err(msg)) => msg,
+                _ => format!(
+                    "connect timed out after {}s: {}:{}",
+                    timeout.as_secs(),
+                    host,
+                    port
+                ),
             });
         }
     };

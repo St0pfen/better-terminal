@@ -285,6 +285,53 @@ fn file_stat_from_sftp_metadata() {
 }
 
 #[test]
+fn connect_times_out_on_silent_host() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let _hold = tokio::spawn(async move {
+            let (socket, _) = listener.accept().await.unwrap();
+            tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+            drop(socket);
+        });
+        let dir = temp_dir("timeout");
+        let params = ssh::ConnectParams {
+            config_dir: dir.clone(),
+            host: "127.0.0.1".into(),
+            port: addr.port(),
+            username: "alice".into(),
+            auth: ssh::AuthMethod::Password("secret".into()),
+            term: "xterm-256color".into(),
+            accept_new_host_key: false,
+        };
+        let started = std::time::Instant::now();
+        let result = ssh::connect_with_timeout(
+            params,
+            80,
+            24,
+            std::sync::Arc::new(|_| {}),
+            std::time::Duration::from_millis(300),
+        )
+        .await;
+        let err = match result {
+            Ok(_) => panic!("expected timeout error"),
+            Err(e) => e,
+        };
+        assert!(err.contains("timed out"), "err: {err}");
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(3),
+            "elapsed: {:?}",
+            started.elapsed()
+        );
+        let _ = fs::remove_dir_all(&dir);
+    });
+}
+
+#[test]
 fn device_file_uri_parsing_and_host_roundtrip() {
     assert_eq!(
         device_file::uri_to_path("file:///tmp/a%20b.txt").unwrap(),
