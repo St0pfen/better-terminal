@@ -1189,12 +1189,25 @@
 
   byId('btn-term-back').addEventListener('click', terminalBack);
   byId('btn-open-sftp').addEventListener('click', openSftp);
-  byId('btn-term-kb').addEventListener('click', () => {
-    const s = activeSession;
-    if (!s || !s.term || !s.term.textarea) return;
-    if (document.activeElement === s.term.textarea) s.term.textarea.blur();
-    else s.term.focus();
-  });
+  {
+    const kbBtn = byId('btn-term-kb');
+    // Keep the button from taking focus, otherwise activeElement is the button
+    // and the toggle can never see that the terminal textarea was focused.
+    const keepFocus = (e) => e.preventDefault();
+    kbBtn.addEventListener('pointerdown', keepFocus);
+    kbBtn.addEventListener('mousedown', keepFocus);
+    kbBtn.addEventListener('click', () => {
+      const s = activeSession;
+      if (!s || !s.term || !s.term.textarea) return;
+      const ta = s.term.textarea;
+      if (document.activeElement === ta) {
+        s.term.blur();
+        ta.blur();
+      } else {
+        s.term.focus();
+      }
+    });
+  }
   byId('btn-term-copy').addEventListener('click', copySelection);
   byId('btn-term-paste').addEventListener('click', pasteClipboard);
   byId('btn-reconnect').addEventListener('click', () => {

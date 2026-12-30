@@ -17,32 +17,57 @@ Inspiration: Termius (feature shape, not code).
 
 ## Features
 
-- **SSH terminal** (xterm.js + russh): password or unencrypted private key auth,
-  PTY with `xterm-256color`, resize on rotation/soft keyboard, scrollback,
-  host-key trust-on-first-use with mismatch refusal and "Forget host key".
+- **SSH terminal** (xterm.js + russh): password, unencrypted or passphrase-protected
+  private key auth, Ed25519 key generation (copy public key), PTY with configurable
+  `TERM`, resize on rotation/soft keyboard, scrollback, host-key confirmation
+  dialog on first connect (SHA256 fingerprint) with mismatch refusal, known-hosts
+  view, cancel an in-flight connection.
+- **Multi-session tabs**: one xterm per tab, reconnect banner with "Reconnect",
+  keep-alive foreground service while a session is open.
+- **Terminal toolbar**: keyboard on/off, Copy, Paste (system clipboard), overflow
+  menu (font size, snippets, settings); pinch zoom.
+- **Virtual key bar** above the soft keyboard: row 1 `Esc`, sticky `Ctrl` / `Alt`
+  (one-shot), `Tab`, arrows (application cursor mode aware), `Home`/`End`/`PgUp`/`PgDn`,
+  `^C`, `^D`, `^Z`, `^L`, `/`, `-`, `|`; row 2 `~ * ; : ! ? = $ & \`; press-and-hold
+  key repeat; touch targets ≥ 44 px; does not steal terminal focus.
 - **SFTP file browser**: browse, open text files (≤ 2 MiB, UTF-8) in the editor,
-  create files/folders, rename, recursive delete.
-- **Virtual key bar** above the soft keyboard: `Esc`, sticky `Ctrl` / `Alt`
-  (one-shot), `Tab`, arrows (honour application cursor mode for vim/less/…),
-  `Home`/`End`/`PgUp`/`PgDn`, `^C`, `^D`, `^Z`, `^L`, `/`, `-`, `|` — scrolls
-  horizontally, touch targets 44 px, does not steal terminal focus.
+  details modal (size, mtime, mode, owner), download via system save dialog,
+  upload via system file picker, create files/folders, rename, recursive delete.
 - **Editor for touchscreens**: line-number gutter, soft wrap, auto-indent,
-  Tab = 2 spaces, undo/redo, search with next/prev, dirty marker, save straight
-  to the remote file, symbol key row (`Tab { } [ ] ( ) < > " ' ; / | - _`).
+  Tab size 2/4/8, undo/redo, search with counter, go-to-line, Save as, detects
+  remote changes before overwrite, syntax highlighting (sh/py/json/yaml/ini/md),
+  symbol key row.
+- **Snippets & command history**: save commands as snippets, per-session history,
+  tap to send into the active terminal.
+- **Settings** (German default, English selectable): language, terminal/editor
+  font size, scrollback, tab size, dark/light theme, `TERM`.
 - **Profiles**: stored on device in `app_config_dir()/profiles.json` (0600);
   private keys in `app_config_dir()/keys/<id>.key` (0600); known hosts in
   `app_config_dir()/known_hosts.json`.
 
 ## Install
 
-APK (arm64-v8a, debug-key signed, sideload only):
+APK (arm64-v8a, debug-key signed, sideload only) and Play bundle (release-signed):
 
 ```
-dist/better-terminal-0.1.0-arm64-debugsigned.apk
+dist/better-terminal-0.2.0-arm64-debugsigned.apk
+dist/better-terminal-0.2.0-release.aab
 ```
 
-`adb install -r dist/better-terminal-0.1.0-arm64-debugsigned.apk`
+`adb install -r dist/better-terminal-0.2.0-arm64-debugsigned.apk`
 
+## Release bundle
+
+`keystore.properties` in the repo root (gitignored) points at the release keystore
+(`~/.android/better-terminal-release.keystore`, alias `better-terminal`; password
+backup in `~/.android/better-terminal-release.properties`, 0600). Then:
+
+```sh
+./scripts/build-aab.sh      # cargo tauri android build --aab, signed release bundle -> dist/
+```
+
+Losing the keystore means you can never update the app on the Play Store again —
+back it up.
 ## Architecture
 
 | Part | Location | Notes |
@@ -72,7 +97,7 @@ Needs JDK 21, Android SDK (platform 37, build-tools 37.0.0), NDK 29.0.13846066
 
 ```sh
 cargo test --manifest-path src-tauri/Cargo.toml --no-default-features   # core unit tests
-node --test tests/lib.test.mjs                                         # web logic
+node --test tests/lib.test.mjs                                         # web logic (i18n, highlighter, keys)
 # real-server integration test (needs an sshd):
 BT_SSH_TEST=127.0.0.1:2222:tester:secret \
   cargo test --manifest-path src-tauri/Cargo.toml --no-default-features --test ssh_integration -- --ignored
