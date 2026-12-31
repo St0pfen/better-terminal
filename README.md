@@ -8,7 +8,7 @@
 [![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Core](https://img.shields.io/badge/Core-Rust-000000?logo=rust&logoColor=white)](#architecture)
 [![Version](https://img.shields.io/badge/Version-0.7.0-2DD4BF)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/License-MIT-2DD4BF.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-2DD4BF.svg)](LICENSE)
 
 <img src="docs/screenshots/terminal.png" width="290" alt="Terminal with glass background">
 &nbsp;
@@ -141,5 +141,13 @@ BT_SSH_TEST=127.0.0.1:2222:tester:secret \
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Bundled third-party code keeps its own license
-(xterm.js: MIT, see the header in `web/vendor/xterm.js`).
+**Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** —
+full text in [LICENSE](LICENSE).
+
+- **Non-commercial only:** you may not sell it, offer paid access, or ship it bundled with advertising.
+- **Attribution required:** any copy, fork or derivative must name the original project
+  (*Better Terminal* by Steffen / St0pfen) and link to https://github.com/St0pfen/better-terminal.
+- **Share-alike:** derivatives must be released under the same license.
+
+Bundled third-party code keeps its own license (xterm.js: MIT, see the header in
+`web/vendor/xterm.js`).
